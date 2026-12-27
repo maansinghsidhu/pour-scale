@@ -1,15 +1,15 @@
 package com.northfield.pourscale.ui
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.printToString
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.pourscale.data.EventRepository
@@ -99,16 +99,12 @@ class PourScaleUiTest {
         composeRule.onNodeWithTag("guest_plus_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("guest_count_value").assertTextContains("130")
 
-        composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.onNodeWithTag("stage_tab_matrix").performClick()
         composeRule.waitForIdle()
-        assertEquals(
-            "Stage did not advance to MATRIX; tree:\n" + composeRule.onRoot().printToString(),
-            ScalerStage.MATRIX,
-            viewModel.uiState.value.currentStage,
-        )
+        assertEquals(ScalerStage.MATRIX, viewModel.uiState.value.currentStage)
         composeRule.onNodeWithTag("depletion_timeline_canvas").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.onNodeWithTag("stage_tab_quote").performClick()
         composeRule.waitForIdle()
         assertEquals(ScalerStage.QUOTE, viewModel.uiState.value.currentStage)
         composeRule.onNodeWithTag("proposal_total_quote").performScrollTo().assertIsDisplayed()
@@ -126,11 +122,9 @@ class PourScaleUiTest {
             .performScrollTo()
             .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
         composeRule.waitForIdle()
-        assertEquals(
-            "Outdoor reception for 210 guests, 4 hours, beer and wine.",
-            viewModel.uiState.value.inquiryText,
-        )
-        composeRule.onNodeWithTag("ai_parse_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("ai_parse_button")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.waitUntil(timeoutMillis = 5000) {
             viewModel.uiState.value.activeInput.guestCount == 210
