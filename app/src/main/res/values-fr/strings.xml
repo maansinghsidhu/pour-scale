@@ -9,5 +9,5 @@
     <string name="widget_label">Prepa evenement PourScale</string>
     <string name="widget_description">Comptage en direct des bouteilles, de la glace et de la verrerie</string>
     <string name="shortcut_quote_short">Devis</string>
-    <string name="shortcut_quote_long">Ouvrir l'apercu</string>
+    <string name="shortcut_quote_long">Ouvrir le devis</string>
 </resources>
