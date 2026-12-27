@@ -90,7 +90,15 @@ fun SettingsSheet(
                     .heightIn(min = 48.dp)
                     .testTag("settings_upgrade_button"),
             ) {
-                Text(stringResource(if (state.entitlement.isPro) R.string.action_manage_pro else R.string.action_pourscale_pro))
+                Text(
+                    stringResource(
+                        if (state.entitlement.isPro) {
+                            R.string.action_manage_pro
+                        } else {
+                            R.string.action_pourscale_pro
+                        },
+                    ),
+                )
             }
         }
 
