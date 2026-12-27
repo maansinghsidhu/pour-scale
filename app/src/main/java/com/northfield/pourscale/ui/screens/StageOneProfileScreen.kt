@@ -1,5 +1,6 @@
 package com.northfield.pourscale.ui.screens
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -117,7 +118,6 @@ private fun GuestHeadcountCard(
     onGuestCountChange: (Int) -> Unit,
     onDurationChange: (Double) -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
     val guestCount = result.input.guestCount
     val durationHours = result.input.durationHours
 
@@ -132,58 +132,7 @@ private fun GuestHeadcountCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.guest_count_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "${result.bufferedTotalPours} buffered pours · ${result.equipment.totalIceLbs} lb ice",
-                        style = PourNumericText.CompactMetric,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    IconButton(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onGuestCountChange(guestCount - 10)
-                        },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .widthIn(min = 48.dp)
-                            .testTag("guest_minus_button"),
-                    ) {
-                        Icon(Icons.Outlined.Remove, contentDescription = "Decrease guests by 10")
-                    }
-                    Text(
-                        text = "$guestCount",
-                        style = PourNumericText.HeroMetric,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag("guest_count_value"),
-                    )
-                    IconButton(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onGuestCountChange(guestCount + 10)
-                        },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .widthIn(min = 48.dp)
-                            .testTag("guest_plus_button"),
-                    ) {
-                        Icon(Icons.Outlined.Add, contentDescription = "Increase guests by 10")
-                    }
-                }
-            }
+            GuestStepperHeader(result = result, onGuestCountChange = onGuestCountChange)
 
             Slider(
                 value = guestCount.coerceIn(10, 500).toFloat(),
@@ -201,9 +150,7 @@ private fun GuestHeadcountCard(
             ) {
                 OutlinedTextField(
                     value = guestCount.toString(),
-                    onValueChange = { raw ->
-                        raw.filter { it.isDigit() }.toIntOrNull()?.let(onGuestCountChange)
-                    },
+                    onValueChange = { raw -> raw.filter { it.isDigit() }.toIntOrNull()?.let(onGuestCountChange) },
                     label = { Text("Exact Guests (1–5000)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
@@ -231,6 +178,67 @@ private fun GuestHeadcountCard(
     }
 }
 
+@Composable
+private fun GuestStepperHeader(
+    result: EventScalerResult,
+    onGuestCountChange: (Int) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val guestCount = result.input.guestCount
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.guest_count_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = "${result.bufferedTotalPours} buffered pours · ${result.equipment.totalIceLbs} lb ice",
+                style = PourNumericText.CompactMetric,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconButton(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onGuestCountChange(guestCount - 10)
+                },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
+                    .testTag("guest_minus_button"),
+            ) {
+                Icon(Icons.Outlined.Remove, contentDescription = "Decrease guests by 10")
+            }
+            Text(
+                text = "$guestCount",
+                style = PourNumericText.HeroMetric,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("guest_count_value"),
+            )
+            IconButton(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onGuestCountChange(guestCount + 10)
+                },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
+                    .testTag("guest_plus_button"),
+            ) {
+                Icon(Icons.Outlined.Add, contentDescription = "Increase guests by 10")
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EnvironmentAndStyleCard(
@@ -250,10 +258,7 @@ private fun EnvironmentAndStyleCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = "Venue Climate & Ice Multiplier",
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Text(text = "Venue Climate & Ice Multiplier", style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -304,16 +309,6 @@ private fun InquiryAiParserCard(
     onInquiryTextChange: (String) -> Unit,
     onParseInquiry: (Bitmap?) -> Unit,
 ) {
-    val context = LocalContext.current
-    val photoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri: Uri? ->
-        if (uri != null) {
-            val bitmap = decodeUriToBitmap(context, uri)
-            onParseInquiry(bitmap)
-        }
-    }
-
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -341,7 +336,6 @@ private fun InquiryAiParserCard(
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-
             OutlinedTextField(
                 value = inquiryText,
                 onValueChange = onInquiryTextChange,
@@ -353,54 +347,11 @@ private fun InquiryAiParserCard(
                     .testTag("ai_inquiry_input"),
                 shape = RoundedCornerShape(12.dp),
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = { onParseInquiry(null) },
-                    enabled = !isParsing,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("ai_parse_button"),
-                ) {
-                    if (isParsing) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.padding(end = 6.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                    } else {
-                        Icon(
-                            Icons.Outlined.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 6.dp),
-                        )
-                    }
-                    Text("Auto-Scale Text")
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        photoPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("ai_photo_button"),
-                ) {
-                    Icon(
-                        Icons.Outlined.Image,
-                        contentDescription = "Scan handwritten menu photo",
-                        modifier = Modifier.padding(end = 4.dp),
-                    )
-                    Text(if (isPro) "Menu Photo" else "Photo (Pro)")
-                }
-            }
-
+            InquiryActionButtons(
+                isParsing = isParsing,
+                isPro = isPro,
+                onParseInquiry = onParseInquiry,
+            )
             if (!lastSummary.isNullOrBlank()) {
                 Text(
                     text = "${lastEngine.orEmpty()}: $lastSummary",
@@ -412,7 +363,70 @@ private fun InquiryAiParserCard(
     }
 }
 
-private fun decodeUriToBitmap(context: android.content.Context, uri: Uri): Bitmap? = runCatching {
+@Composable
+private fun InquiryActionButtons(
+    isParsing: Boolean,
+    isPro: Boolean,
+    onParseInquiry: (Bitmap?) -> Unit,
+) {
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri: Uri? ->
+        if (uri != null) {
+            onParseInquiry(decodeUriToBitmap(context, uri))
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = { onParseInquiry(null) },
+            enabled = !isParsing,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("ai_parse_button"),
+        ) {
+            if (isParsing) {
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.padding(end = 6.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            } else {
+                Icon(
+                    Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 6.dp),
+                )
+            }
+            Text("Auto-Scale Text")
+        }
+
+        OutlinedButton(
+            onClick = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("ai_photo_button"),
+        ) {
+            Icon(
+                Icons.Outlined.Image,
+                contentDescription = "Scan handwritten menu photo",
+                modifier = Modifier.padding(end = 4.dp),
+            )
+            Text(if (isPro) "Menu Photo" else "Photo (Pro)")
+        }
+    }
+}
+
+private fun decodeUriToBitmap(context: Context, uri: Uri): Bitmap? = runCatching {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
         ImageDecoder.decodeBitmap(source)

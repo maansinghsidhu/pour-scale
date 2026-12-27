@@ -41,8 +41,7 @@ fun SubscriptionScreen(
     onTogglePreviewPro: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalContext.current as? Activity
 
     Column(
         modifier = modifier
@@ -51,51 +50,10 @@ fun SubscriptionScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.WorkspacePremium,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = if (entitlement.isPro) "PourScale Pro Active" else "Upgrade to PourScale Pro",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Text(
-                    text = "Built for mobile bartenders, banquet captains & boutique caterers.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-        }
+        SubscriptionHeaderCard(isPro = entitlement.isPro)
 
         if (entitlement.isPendingPurchase) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-            ) {
-                Text(
-                    text = "A Play Store purchase is pending confirmation. Pro unlocks once payment clears.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    modifier = Modifier.padding(14.dp),
-                )
-            }
+            PendingPurchaseBanner()
         }
 
         ProFeatureListCard()
@@ -122,33 +80,94 @@ fun SubscriptionScreen(
             Text("Restore Google Play Purchases")
         }
 
-        // Clearly labeled Preview / QA Switch for offline testing before Play review
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        PreviewProSwitchCard(
+            checked = entitlement.debugPreviewProEnabled,
+            onToggle = onTogglePreviewPro,
+        )
+    }
+}
+
+@Composable
+private fun SubscriptionHeaderCard(isPro: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Preview Pro Mode (Offline QA)", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = "Test Pro PDF proposals, Vendor Matrix & AI OCR without live Play Billing.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = entitlement.debugPreviewProEnabled,
-                    onCheckedChange = onTogglePreviewPro,
-                    modifier = Modifier.testTag("preview_pro_switch"),
+                Icon(
+                    Icons.Outlined.WorkspacePremium,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = if (isPro) "PourScale Pro Active" else "Upgrade to PourScale Pro",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
+            Text(
+                text = "Built for mobile bartenders, banquet captains & boutique caterers.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PendingPurchaseBanner() {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+    ) {
+        Text(
+            text = "A Play Store purchase is pending confirmation. Pro unlocks once payment clears.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            modifier = Modifier.padding(14.dp),
+        )
+    }
+}
+
+@Composable
+private fun PreviewProSwitchCard(
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Preview Pro Mode (Offline QA)", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = "Test Pro PDF proposals, Vendor Matrix & AI OCR without live Play Billing.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onToggle,
+                modifier = Modifier.testTag("preview_pro_switch"),
+            )
         }
     }
 }

@@ -54,24 +54,12 @@ fun HistoryAndVendorsScreen(
     var pendingDelete by remember { mutableStateOf<EventScalerInput?>(null) }
 
     pendingDelete?.let { event ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete Event?") },
-            text = { Text("Remove \"${event.eventName}\" from your prep ledger? This cannot be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteEvent(event.id)
-                        pendingDelete = null
-                    },
-                ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text("Cancel")
-                }
+        DeleteEventDialog(
+            event = event,
+            onDismiss = { pendingDelete = null },
+            onConfirm = {
+                onDeleteEvent(event.id)
+                pendingDelete = null
             },
         )
     }
@@ -83,81 +71,17 @@ fun HistoryAndVendorsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Saved Events", style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        text = if (state.entitlement.isPro) {
-                            "Pro Unlimited Event History"
-                        } else {
-                            "Free Tier: 1 Active Event"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Button(
-                    onClick = onCreateEvent,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("create_event_button"),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text("New Event")
-                }
-            }
+            HistoryHeaderRow(isPro = state.entitlement.isPro, onCreateEvent = onCreateEvent)
         }
-
         items(state.savedEvents, key = { it.id }) { evt ->
-            val isActive = evt.id == state.activeInput.id
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (isActive) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onSelectEvent(evt) },
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(evt.eventName, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "${evt.guestCount} guests · ${evt.durationHours}h · ${evt.barServiceStyle.label}",
-                            style = PourNumericText.CompactMetric,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (isActive) {
-                        Icon(
-                            Icons.Outlined.CheckCircle,
-                            contentDescription = "Active event",
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    if (state.savedEvents.size > 1) {
-                        IconButton(onClick = { pendingDelete = evt }) {
-                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${evt.eventName}")
-                        }
-                    }
-                }
-            }
+            SavedEventRow(
+                event = evt,
+                isActive = evt.id == state.activeInput.id,
+                canDelete = state.savedEvents.size > 1,
+                onSelect = { onSelectEvent(evt) },
+                onRequestDelete = { pendingDelete = evt },
+            )
         }
-
         item {
             Text(
                 text = "Bar Package Presets",
@@ -165,48 +89,158 @@ fun HistoryAndVendorsScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-
         items(state.presets, key = { it.id }) { preset ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onApplyPreset(preset) }
-                    .testTag("preset_${preset.id}"),
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(preset.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = preset.notes,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            PresetRow(preset = preset, onClick = { onApplyPreset(preset) })
         }
-
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Liquor Vendor Cost Matrix", style = MaterialTheme.typography.headlineSmall)
-                if (!state.entitlement.isPro) {
-                    OutlinedButton(onClick = onOpenUpgrade) {
-                        Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                        Text("Unlock Pro")
-                    }
-                }
-            }
+            VendorMatrixHeader(isPro = state.entitlement.isPro, onOpenUpgrade = onOpenUpgrade)
         }
-
         items(state.vendorComparisons, key = { it.vendor.id }) { item ->
             VendorComparisonRow(item = item, isPro = state.entitlement.isPro)
+        }
+    }
+}
+
+@Composable
+private fun DeleteEventDialog(
+    event: EventScalerInput,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Event?") },
+        text = { Text("Remove \"${event.eventName}\" from your prep ledger? This cannot be undone.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Delete", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+private fun HistoryHeaderRow(isPro: Boolean, onCreateEvent: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Saved Events", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                text = if (isPro) "Pro Unlimited Event History" else "Free Tier: 1 Active Event",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Button(
+            onClick = onCreateEvent,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("create_event_button"),
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+            Text("New Event")
+        }
+    }
+}
+
+@Composable
+private fun SavedEventRow(
+    event: EventScalerInput,
+    isActive: Boolean,
+    canDelete: Boolean,
+    onSelect: () -> Unit,
+    onRequestDelete: () -> Unit,
+) {
+    val bgColor = if (isActive) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val borderColor = if (isActive) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = bgColor,
+        border = BorderStroke(width = 1.dp, color = borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(event.eventName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${event.guestCount} guests · ${event.durationHours}h · ${event.barServiceStyle.label}",
+                    style = PourNumericText.CompactMetric,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (isActive) {
+                Icon(
+                    Icons.Outlined.CheckCircle,
+                    contentDescription = "Active event",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (canDelete) {
+                IconButton(onClick = onRequestDelete) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${event.eventName}")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresetRow(preset: DrinkPreset, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("preset_${preset.id}"),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(preset.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = preset.notes,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun VendorMatrixHeader(isPro: Boolean, onOpenUpgrade: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Liquor Vendor Cost Matrix", style = MaterialTheme.typography.headlineSmall)
+        if (!isPro) {
+            OutlinedButton(onClick = onOpenUpgrade) {
+                Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                Text("Unlock Pro")
+            }
         }
     }
 }

@@ -79,6 +79,7 @@ private fun DrinkMixMatrixCard(
     onMixChange: (DrinkMixRatios) -> Unit,
 ) {
     val norm = mix.normalized()
+    val eq = result.equipment
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -95,25 +96,26 @@ private fun DrinkMixMatrixCard(
                 style = MaterialTheme.typography.titleMedium,
             )
             MixSliderRow(
-                label = "Wine (${(norm.wineFraction * 100).roundToInt()}% · ${result.equipment.wineBottles750ml} btls)",
+                label = "Wine (${(norm.wineFraction * 100).roundToInt()}% · ${eq.wineBottles750ml} btls)",
                 value = mix.wine,
                 tag = "mix_wine_slider",
                 onValueChange = { onMixChange(mix.copy(wine = it)) },
             )
             MixSliderRow(
-                label = "Spirits (${(norm.spiritFraction * 100).roundToInt()}% · ${result.equipment.spiritBottles750ml} btls)",
+                label = "Spirits (${(norm.spiritFraction * 100).roundToInt()}% · ${eq.spiritBottles750ml} btls)",
                 value = mix.spirits,
                 tag = "mix_spirits_slider",
                 onValueChange = { onMixChange(mix.copy(spirits = it)) },
             )
             MixSliderRow(
-                label = "Beer (${(norm.beerFraction * 100).roundToInt()}% · ${result.equipment.beerCases24} cs)",
+                label = "Beer (${(norm.beerFraction * 100).roundToInt()}% · ${eq.beerCases24} cs)",
                 value = mix.beer,
                 tag = "mix_beer_slider",
                 onValueChange = { onMixChange(mix.copy(beer = it)) },
             )
+            val zeroPct = (norm.zeroProofFraction * 100).roundToInt()
             MixSliderRow(
-                label = "Zero-Proof (${(norm.zeroProofFraction * 100).roundToInt()}% · ${result.equipment.mixerTwoLiterBottles}×2L)",
+                label = "Zero-Proof ($zeroPct% · ${eq.mixerTwoLiterBottles}×2L)",
                 value = mix.zeroProof,
                 tag = "mix_zero_slider",
                 onValueChange = { onMixChange(mix.copy(zeroProof = it)) },
@@ -250,7 +252,10 @@ private fun ChafingAndInventoryCard(
             LedgerRow("Wine (750ml)", "${eq.wineBottles750ml} btls · ${eq.wineCases12} cases")
             LedgerRow("Spirits (750ml)", "${eq.spiritBottles750ml} btls · ${eq.spiritCases12} cases")
             LedgerRow("Beer (12oz)", "${eq.beerCans12Oz} cans · ${eq.beerCases24} cs / ${eq.halfBarrelKegs} kegs")
-            LedgerRow("Chafing Pans", "${eq.fullChafingPans} full · ${eq.halfChafingPans} half · ${eq.sternoCans} Sternos")
+            LedgerRow(
+                "Chafing Pans",
+                "${eq.fullChafingPans} full · ${eq.halfChafingPans} half · ${eq.sternoCans} Sternos",
+            )
         }
     }
 }

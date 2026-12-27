@@ -49,26 +49,7 @@ class MenuPrepAiRepository(private val context: Context) {
         runCatching {
             val model = Firebase.ai(backend = GenerativeBackend.googleAI())
                 .generativeModel("gemini-2.5-flash")
-
-            val prompt = buildString {
-                appendLine("You are a hospitality catering bar & prep calculator assistant.")
-                appendLine("Extract structured event scaling data from the client inquiry and/or menu photo.")
-                appendLine("Return ONLY valid JSON with these keys:")
-                appendLine(
-                    """{"suggestedEventName": string, "clientName": string, "guestCount": int|null, """ +
-                        """"durationHours": number|null, """ +
-                        """"weatherCondition": "INDOOR_AC"|"MILD_OUTDOOR"|"HOT_OUTDOOR"|"HUMID_HEATWAVE"|null, """ +
-                        """"barServiceStyle": "BEER_AND_WINE"|"SIGNATURE_COCKTAILS"|"FULL_OPEN_BAR"|"ZERO_PROOF"|null, """ +
-                        """"chafingCourseStyle": "PASSED_APPS"|"BUFFET_TWO_ENTREE"|"FULL_BANQUET"|null, """ +
-                        """"dietaryFlags": string[], "confidenceSummary": string}""",
-                )
-                if (inquiryText.isNotBlank()) {
-                    appendLine()
-                    appendLine("Client inquiry / menu text:")
-                    appendLine(inquiryText.take(4000))
-                }
-            }
-
+            val prompt = buildPrompt(inquiryText)
             val response = if (menuPhoto != null) {
                 model.generateContent(
                     content {
@@ -79,46 +60,63 @@ class MenuPrepAiRepository(private val context: Context) {
             } else {
                 model.generateContent(prompt)
             }
-
-            val rawJson = cleanJsonFence(response.text.orEmpty())
-            val payload = json.decodeFromString<GeminiMenuParsePayload>(rawJson)
-            ParsedInquiryResult(
-                suggestedEventName = payload.suggestedEventName?.takeIf { it.isNotBlank() }
-                    ?: localBaseline.suggestedEventName,
-                clientName = payload.clientName?.takeIf { it.isNotBlank() } ?: localBaseline.clientName,
-                guestCount = payload.guestCount?.coerceIn(1, 5000) ?: localBaseline.guestCount,
-                durationHours = payload.durationHours?.coerceIn(1.0, 12.0) ?: localBaseline.durationHours,
-                weatherCondition = payload.weatherCondition?.let { name ->
-                    WeatherCondition.entries.firstOrNull { it.name == name }
-                } ?: localBaseline.weatherCondition,
-                barServiceStyle = payload.barServiceStyle?.let { name ->
-                    BarServiceStyle.entries.firstOrNull { it.name == name }
-                } ?: localBaseline.barServiceStyle,
-                chafingCourseStyle = payload.chafingCourseStyle?.let { name ->
-                    ChafingCourseStyle.entries.firstOrNull { it.name == name }
-                } ?: localBaseline.chafingCourseStyle,
-                dietaryFlags = payload.dietaryFlags.ifEmpty { localBaseline.dietaryFlags },
-                confidenceSummary = payload.confidenceSummary?.takeIf { it.isNotBlank() }
-                    ?: localBaseline.confidenceSummary,
-                sourceEngine = "Gemini 2.5 Flash",
-            )
+            val payload = json.decodeFromString<GeminiMenuParsePayload>(cleanJsonFence(response.text.orEmpty()))
+            mergePayload(payload, localBaseline)
         }.getOrElse {
-            localBaseline.copy(
-                sourceEngine = if (menuPhoto != null) {
-                    "Offline Smart Parser (Photo OCR requires online Gemini)"
-                } else {
-                    "Offline Smart Parser"
-                },
-            )
+            val fallbackEngine = if (menuPhoto != null) {
+                "Offline Smart Parser (Photo OCR requires online Gemini)"
+            } else {
+                "Offline Smart Parser"
+            }
+            localBaseline.copy(sourceEngine = fallbackEngine)
         }
     }
 
-    private fun cleanJsonFence(raw: String): String {
-        val trimmed = raw.trim()
-        return trimmed
-            .removePrefix("```json")
-            .removePrefix("```")
-            .removeSuffix("```")
-            .trim()
+    private fun buildPrompt(inquiryText: String): String = buildString {
+        appendLine("You are a hospitality catering bar & prep calculator assistant.")
+        appendLine("Extract structured event scaling data from the client inquiry and/or menu photo.")
+        appendLine("Return ONLY valid JSON with these keys:")
+        appendLine(
+            "{\"suggestedEventName\": string, \"clientName\": string, \"guestCount\": int|null, " +
+                "\"durationHours\": number|null, " +
+                "\"weatherCondition\": \"INDOOR_AC\"|\"MILD_OUTDOOR\"|\"HOT_OUTDOOR\"|\"HUMID_HEATWAVE\"|null, " +
+                "\"barServiceStyle\": " +
+                "\"BEER_AND_WINE\"|\"SIGNATURE_COCKTAILS\"|\"FULL_OPEN_BAR\"|\"ZERO_PROOF\"|null, " +
+                "\"chafingCourseStyle\": \"PASSED_APPS\"|\"BUFFET_TWO_ENTREE\"|\"FULL_BANQUET\"|null, " +
+                "\"dietaryFlags\": string[], \"confidenceSummary\": string}",
+        )
+        if (inquiryText.isNotBlank()) {
+            appendLine()
+            appendLine("Client inquiry / menu text:")
+            appendLine(inquiryText.take(4000))
+        }
     }
+
+    private fun mergePayload(
+        payload: GeminiMenuParsePayload,
+        baseline: ParsedInquiryResult,
+    ): ParsedInquiryResult = ParsedInquiryResult(
+        suggestedEventName = payload.suggestedEventName?.takeIf { it.isNotBlank() } ?: baseline.suggestedEventName,
+        clientName = payload.clientName?.takeIf { it.isNotBlank() } ?: baseline.clientName,
+        guestCount = payload.guestCount?.coerceIn(1, 5000) ?: baseline.guestCount,
+        durationHours = payload.durationHours?.coerceIn(1.0, 12.0) ?: baseline.durationHours,
+        weatherCondition = payload.weatherCondition
+            ?.let { key -> WeatherCondition.entries.firstOrNull { it.name == key } }
+            ?: baseline.weatherCondition,
+        barServiceStyle = payload.barServiceStyle
+            ?.let { key -> BarServiceStyle.entries.firstOrNull { it.name == key } }
+            ?: baseline.barServiceStyle,
+        chafingCourseStyle = payload.chafingCourseStyle
+            ?.let { key -> ChafingCourseStyle.entries.firstOrNull { it.name == key } }
+            ?: baseline.chafingCourseStyle,
+        dietaryFlags = payload.dietaryFlags.ifEmpty { baseline.dietaryFlags },
+        confidenceSummary = payload.confidenceSummary?.takeIf { it.isNotBlank() } ?: baseline.confidenceSummary,
+        sourceEngine = "Gemini 2.5 Flash",
+    )
+
+    private fun cleanJsonFence(raw: String): String = raw.trim()
+        .removePrefix("```json")
+        .removePrefix("```")
+        .removeSuffix("```")
+        .trim()
 }

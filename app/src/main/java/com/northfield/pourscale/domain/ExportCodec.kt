@@ -33,19 +33,62 @@ object ExportCodec {
 
     fun toCsvShoppingList(result: EventScalerResult): String {
         val e = result.equipment
+        val i = result.input
         val rows = listOf(
             listOf("Category", "Item", "Quantity", "Unit", "Notes"),
-            listOf("Event", result.input.eventName, result.input.guestCount.toString(), "Guests", result.input.weatherCondition.label),
-            listOf("Wine", "750ml Wine Bottles", e.wineBottles750ml.toString(), "Bottles", "${e.wineCases12} x 12-btl cases (${result.input.winePourOz} oz pour)"),
-            listOf("Spirits", "750ml Spirit Bottles", e.spiritBottles750ml.toString(), "Bottles", "${e.spiritCases12} x 12-btl cases (${result.input.spiritPourOz} oz pour)"),
-            listOf("Beer", "12oz Cans/Bottles", e.beerCans12Oz.toString(), "Cans", "${e.beerCases24} x 24-pk cases or ${e.halfBarrelKegs} half-kegs"),
-            listOf("Mixers", "Mixers & Zero-Proof", e.mixerTwoLiterBottles.toString(), "2L Bottles", "${result.zeroProofPours} zero-proof pours"),
-            listOf("Ice", "Chilling Ice (Cube/Block)", e.chillingIceLbs.toString(), "lbs", "1.5 lb/guest base x heat mult"),
-            listOf("Ice", "Serving Ice (Crushed/Cube)", e.servingIceLbs.toString(), "lbs", "0.5 lb/guest base x heat mult"),
-            listOf("Ice Logistics", "Total Ice & Coolers", e.totalIceLbs.toString(), "lbs", "${e.iceBags10Lb} x 10lb bags / ${e.coolers60Qt} x 60qt coolers"),
-            listOf("Glassware", "Racks (25-comp)", e.glasswareRacks25.toString(), "Racks", "${e.totalGlasses} glasses incl. ${result.input.glasswareBufferPercent.toInt()}% buffer"),
-            listOf("Catering", "Full Chafing Pans", e.fullChafingPans.toString(), "Full Pans", "${e.halfChafingPans} half pans, ${e.sternoCans} Sterno cans"),
-            listOf("Quote", "Estimated Total", String.format(Locale.US, "%.2f", result.quote.totalQuoteUsd), "USD", "Service + Ice + Rentals"),
+            listOf("Event", i.eventName, i.guestCount.toString(), "Guests", i.weatherCondition.label),
+            listOf("Wine", "750ml Wine Bottles", e.wineBottles750ml.toString(), "Bottles", "${e.wineCases12} cases"),
+            listOf(
+                "Spirits",
+                "750ml Spirit Bottles",
+                e.spiritBottles750ml.toString(),
+                "Bottles",
+                "${e.spiritCases12} x 12-btl cases",
+            ),
+            listOf(
+                "Beer",
+                "12oz Cans/Bottles",
+                e.beerCans12Oz.toString(),
+                "Cans",
+                "${e.beerCases24} cases or ${e.halfBarrelKegs} half-kegs",
+            ),
+            listOf(
+                "Mixers",
+                "Mixers & Zero-Proof",
+                e.mixerTwoLiterBottles.toString(),
+                "2L Bottles",
+                "${result.zeroProofPours} pours",
+            ),
+            listOf("Ice", "Chilling Ice", e.chillingIceLbs.toString(), "lbs", "1.5 lb/guest base"),
+            listOf("Ice", "Serving Ice", e.servingIceLbs.toString(), "lbs", "0.5 lb/guest base"),
+            listOf(
+                "Ice Logistics",
+                "Total Ice & Coolers",
+                e.totalIceLbs.toString(),
+                "lbs",
+                "${e.iceBags10Lb} x 10lb bags / ${e.coolers60Qt} coolers",
+            ),
+            listOf(
+                "Glassware",
+                "Racks (25-comp)",
+                e.glasswareRacks25.toString(),
+                "Racks",
+                "${e.totalGlasses} glasses incl. ${i.glasswareBufferPercent.toInt()}% buffer",
+            ),
+            listOf(
+                "Catering",
+                "Full Chafing Pans",
+                e.fullChafingPans.toString(),
+                "Full Pans",
+                "${e.halfChafingPans} half pans, ${e.sternoCans} Sternos",
+            ),
+            listOf(
+                "Quote",
+                "Estimated Total",
+                String.format(Locale.US, "%.2f", result.quote.totalQuoteUsd),
+                "USD",
+                "Service + Ice + Rentals",
+            ),
         )
         return rows.joinToString("\n") { cols ->
             cols.joinToString(",") { sanitizeCsvCell(it) }
@@ -58,7 +101,10 @@ object ExportCodec {
         return buildString {
             appendLine("POURSCALE PREP & LIQUOR PICKLIST")
             appendLine("Event: ${i.eventName} (${i.guestCount} guests · ${i.durationHours} hrs)")
-            appendLine("Profile: ${i.weatherCondition.label} · ${i.barServiceStyle.label} · ${i.spillageBufferPercent.toInt()}% spillage buffer")
+            appendLine(
+                "Profile: ${i.weatherCondition.label} · ${i.barServiceStyle.label} · " +
+                    "${i.spillageBufferPercent.toInt()}% spillage buffer",
+            )
             if (i.dietaryNotes.isNotBlank()) {
                 appendLine("Dietary / Notes: ${i.dietaryNotes}")
             }
@@ -66,14 +112,18 @@ object ExportCodec {
             appendLine("BEVERAGES (${result.bufferedTotalPours} total pours)")
             appendLine("- Wine: ${e.wineBottles750ml} bottles (${e.wineCases12} cases of 12)")
             appendLine("- Spirits: ${e.spiritBottles750ml} bottles (${e.spiritCases12} cases of 12)")
-            appendLine("- Beer: ${e.beerCans12Oz} cans (${e.beerCases24} cases of 24 | or ${e.halfBarrelKegs} half-kegs)")
+            appendLine(
+                "- Beer: ${e.beerCans12Oz} cans (${e.beerCases24} cases | ${e.halfBarrelKegs} half-kegs)",
+            )
             appendLine("- Mixers & Zero-Proof: ${e.mixerTwoLiterBottles} x 2L bottles")
             appendLine()
             appendLine("ICE, GLASSWARE & TRAYS")
-            appendLine("- Total Ice: ${e.totalIceLbs} lbs (${e.chillingIceLbs} lb chill + ${e.servingIceLbs} lb serve)")
+            appendLine("- Total Ice: ${e.totalIceLbs} lbs (${e.chillingIceLbs} chill + ${e.servingIceLbs} serve)")
             appendLine("- Bags / Coolers: ${e.iceBags10Lb} x 10lb bags (${e.coolers60Qt} x 60-qt coolers)")
             appendLine("- Glassware: ${e.glasswareRacks25} racks (${e.totalGlasses} glasses)")
-            appendLine("- Chafing Hardware: ${e.fullChafingPans} full pans, ${e.halfChafingPans} half pans, ${e.sternoCans} Sterno cans")
+            appendLine(
+                "- Chafing: ${e.fullChafingPans} full pans, ${e.halfChafingPans} half, ${e.sternoCans} Sternos",
+            )
             appendLine()
             appendLine(String.format(Locale.US, "ESTIMATED PROPOSAL QUOTE: $%.2f", result.quote.totalQuoteUsd))
         }

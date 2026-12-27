@@ -33,7 +33,11 @@ android {
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"fleet-02-maani\"")
         buildConfigField("String", "FIREBASE_TENANT_ID", "\"pour-scale-kbkyx\"")
         buildConfigField("String", "FIRESTORE_DATABASE_ID", "\"pour-scale\"")
-        buildConfigField("String", "PRIVACY_POLICY_URL", "\"https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale\"")
+        buildConfigField(
+            "String",
+            "PRIVACY_POLICY_URL",
+            "\"https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale\"",
+        )
     }
 
     signingConfigs {

@@ -17,6 +17,43 @@ object LocalInquiryParser {
         """(?:from|client|name|regards,?|best,?)\s*[:\-]?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)""",
     )
 
+    private val weatherKeywords: List<Pair<WeatherCondition, List<String>>> = listOf(
+        WeatherCondition.HUMID_HEATWAVE to listOf("heatwave", "95", "100", "humid"),
+        WeatherCondition.HOT_OUTDOOR to listOf("hot", "august", "july", "direct sun", "beach"),
+        WeatherCondition.MILD_OUTDOOR to listOf("outdoor", "patio", "garden", "tent", "vineyard"),
+        WeatherCondition.INDOOR_AC to listOf("indoor", "ballroom", "hotel", "a/c"),
+    )
+
+    private val barStyleKeywords: List<Pair<BarServiceStyle, List<String>>> = listOf(
+        BarServiceStyle.ZERO_PROOF to listOf("dry", "zero proof", "zero-proof", "non-alcoholic only"),
+        BarServiceStyle.SIGNATURE_COCKTAILS to listOf("signature cocktail", "craft cocktail"),
+        BarServiceStyle.FULL_OPEN_BAR to listOf("full open bar", "open bar", "liquor", "spirits"),
+        BarServiceStyle.BEER_AND_WINE to listOf("beer and wine", "beer & wine", "wine & beer"),
+    )
+
+    private val chafingKeywords: List<Pair<ChafingCourseStyle, List<String>>> = listOf(
+        ChafingCourseStyle.FULL_BANQUET to listOf("banquet", "3 course", "plated"),
+        ChafingCourseStyle.BUFFET_TWO_ENTREE to listOf("buffet", "entree", "entrée"),
+        ChafingCourseStyle.PASSED_APPS to listOf("appetizer", "passed", "cocktail hour"),
+    )
+
+    private val dietaryKeywords: List<Pair<String, List<String>>> = listOf(
+        "Gluten-Free Options" to listOf("gluten"),
+        "Vegan Tray Split" to listOf("vegan"),
+        "Nut-Free Prep" to listOf("nut"),
+        "Zero-Proof Reserve" to listOf("mocktail", "non-alcoholic"),
+        "Halal Compliant" to listOf("halal"),
+        "Dairy-Free" to listOf("dairy"),
+    )
+
+    private val eventNameKeywords: List<Pair<String, List<String>>> = listOf(
+        "Wedding Bar & Reception" to listOf("wedding"),
+        "Corporate Gala Service" to listOf("corporate", "gala"),
+        "Milestone Birthday Bar" to listOf("birthday"),
+        "Graduation Celebration" to listOf("graduation"),
+        "Rehearsal Dinner Bar" to listOf("rehearsal"),
+    )
+
     fun parse(
         rawText: String,
         engineLabel: String = "Offline Smart Parser",
@@ -37,13 +74,14 @@ object LocalInquiryParser {
             )
         }
 
+        val lower = text.lowercase()
         val guests = extractGuests(text)
         val hours = extractHours(text)
-        val weather = detectWeather(text)
-        val barStyle = detectBarStyle(text)
-        val chafingStyle = detectChafingStyle(text)
-        val dietary = detectDietaryFlags(text)
-        val eventName = detectEventName(text)
+        val weather = matchFirst(lower, weatherKeywords)
+        val barStyle = matchFirst(lower, barStyleKeywords)
+        val chafingStyle = matchFirst(lower, chafingKeywords)
+        val dietary = dietaryKeywords.filter { (_, keys) -> keys.any { lower.contains(it) } }.map { it.first }
+        val eventName = matchFirst(lower, eventNameKeywords) ?: "Client Inquiry Prep Plan"
         val clientName = clientRegex.find(text)?.groupValues?.getOrNull(1).orEmpty()
 
         val foundParts = buildList {
@@ -84,70 +122,6 @@ object LocalInquiryParser {
         return value?.coerceIn(1.0, 12.0)
     }
 
-    private fun detectWeather(text: String): WeatherCondition? {
-        val lower = text.lowercase()
-        return when {
-            lower.contains("heatwave") || lower.contains("95") || lower.contains("100") ||
-                lower.contains("humid") -> WeatherCondition.HUMID_HEATWAVE
-            lower.contains("hot") || lower.contains("august") || lower.contains("july") ||
-                lower.contains("direct sun") || lower.contains("beach") -> WeatherCondition.HOT_OUTDOOR
-            lower.contains("outdoor") || lower.contains("patio") || lower.contains("garden") ||
-                lower.contains("tent") || lower.contains("vineyard") -> WeatherCondition.MILD_OUTDOOR
-            lower.contains("indoor") || lower.contains("ballroom") || lower.contains("hotel") ||
-                lower.contains("a/c") -> WeatherCondition.INDOOR_AC
-            else -> null
-        }
-    }
-
-    private fun detectBarStyle(text: String): BarServiceStyle? {
-        val lower = text.lowercase()
-        return when {
-            lower.contains("dry") || lower.contains("zero proof") || lower.contains("zero-proof") ||
-                lower.contains("non-alcoholic only") -> BarServiceStyle.ZERO_PROOF
-            lower.contains("signature cocktail") || lower.contains("craft cocktail") ->
-                BarServiceStyle.SIGNATURE_COCKTAILS
-            lower.contains("full open bar") || lower.contains("open bar") ||
-                lower.contains("liquor") || lower.contains("spirits") -> BarServiceStyle.FULL_OPEN_BAR
-            lower.contains("beer and wine") || lower.contains("beer & wine") ||
-                lower.contains("wine & beer") -> BarServiceStyle.BEER_AND_WINE
-            else -> null
-        }
-    }
-
-    private fun detectChafingStyle(text: String): ChafingCourseStyle? {
-        val lower = text.lowercase()
-        return when {
-            lower.contains("banquet") || lower.contains("3 course") || lower.contains("plated") ->
-                ChafingCourseStyle.FULL_BANQUET
-            lower.contains("buffet") || lower.contains("entree") || lower.contains("entrée") ->
-                ChafingCourseStyle.BUFFET_TWO_ENTREE
-            lower.contains("appetizer") || lower.contains("passed") || lower.contains("cocktail hour") ->
-                ChafingCourseStyle.PASSED_APPS
-            else -> null
-        }
-    }
-
-    private fun detectDietaryFlags(text: String): List<String> {
-        val lower = text.lowercase()
-        return buildList {
-            if (lower.contains("gluten")) add("Gluten-Free Options")
-            if (lower.contains("vegan")) add("Vegan Tray Split")
-            if (lower.contains("nut")) add("Nut-Free Prep")
-            if (lower.contains("mocktail") || lower.contains("non-alcoholic")) add("Zero-Proof Reserve")
-            if (lower.contains("halal")) add("Halal Compliant")
-            if (lower.contains("dairy")) add("Dairy-Free")
-        }
-    }
-
-    private fun detectEventName(text: String): String {
-        val lower = text.lowercase()
-        return when {
-            lower.contains("wedding") -> "Wedding Bar & Reception"
-            lower.contains("corporate") || lower.contains("gala") -> "Corporate Gala Service"
-            lower.contains("birthday") -> "Milestone Birthday Bar"
-            lower.contains("graduation") -> "Graduation Celebration"
-            lower.contains("rehearsal") -> "Rehearsal Dinner Bar"
-            else -> "Client Inquiry Prep Plan"
-        }
-    }
+    private fun <T> matchFirst(lower: String, table: List<Pair<T, List<String>>>): T? =
+        table.firstOrNull { (_, keywords) -> keywords.any { lower.contains(it) } }?.first
 }

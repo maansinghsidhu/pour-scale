@@ -53,106 +53,20 @@ fun SettingsSheet(
     ) {
         Text("Settings & Cloud Sync", style = MaterialTheme.typography.headlineSmall)
 
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text("Company Branding (PDF Proposals)", style = MaterialTheme.typography.titleMedium)
-                OutlinedTextField(
-                    value = state.preferences.companyBrandName,
-                    onValueChange = onBrandNameChange,
-                    label = { Text("Caterer / Bar Business Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            text = "Optional wallpaper palette override (default: Copper & Linen)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(
-                        checked = state.preferences.useDynamicColor,
-                        onCheckedChange = onDynamicColorChange,
-                        modifier = Modifier.testTag("dynamic_color_switch"),
-                    )
-                }
-            }
-        }
+        BrandingAndThemeCard(
+            brandName = state.preferences.companyBrandName,
+            useDynamicColor = state.preferences.useDynamicColor,
+            onBrandNameChange = onBrandNameChange,
+            onDynamicColorChange = onDynamicColorChange,
+        )
 
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text("Optional Cloud Sync (Tenant: ${BuildConfig.FIREBASE_TENANT_ID})", style = MaterialTheme.typography.titleMedium)
-                val email = state.cloudSync.signedInEmail
-                Text(
-                    text = if (email != null) {
-                        "Signed in as $email · ${state.cloudSync.lastSyncLabel}"
-                    } else {
-                        "100% offline by default. Sign in optionally to sync events across devices."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (email == null) {
-                        OutlinedButton(
-                            onClick = { if (activity != null) onSignInGoogle(activity) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .testTag("google_signin_button"),
-                        ) {
-                            Text("Google Sign-In")
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = onSignOutGoogle,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp),
-                        ) {
-                            Text("Sign Out")
-                        }
-                    }
-                    Button(
-                        onClick = onSyncNow,
-                        enabled = !state.cloudSync.isSyncing,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("sync_now_button"),
-                    ) {
-                        Text(if (state.cloudSync.isSyncing) "Syncing..." else "Sync Now")
-                    }
-                }
-            }
-        }
+        CloudSyncCard(
+            state = state,
+            activity = activity,
+            onSignInGoogle = onSignInGoogle,
+            onSignOutGoogle = onSignOutGoogle,
+            onSyncNow = onSyncNow,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -187,6 +101,127 @@ fun SettingsSheet(
                 .heightIn(min = 48.dp),
         ) {
             Text("Privacy Policy · Northfield Software LTD")
+        }
+    }
+}
+
+@Composable
+private fun BrandingAndThemeCard(
+    brandName: String,
+    useDynamicColor: Boolean,
+    onBrandNameChange: (String) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Company Branding (PDF Proposals)", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = brandName,
+                onValueChange = onBrandNameChange,
+                label = { Text("Caterer / Bar Business Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = "Optional wallpaper palette override (default: Copper & Linen)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = useDynamicColor,
+                    onCheckedChange = onDynamicColorChange,
+                    modifier = Modifier.testTag("dynamic_color_switch"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudSyncCard(
+    state: PourScaleUiState,
+    activity: Activity?,
+    onSignInGoogle: (Activity) -> Unit,
+    onSignOutGoogle: () -> Unit,
+    onSyncNow: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Optional Cloud Sync (${BuildConfig.FIREBASE_TENANT_ID})",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            val email = state.cloudSync.signedInEmail
+            Text(
+                text = if (email != null) {
+                    "Signed in as $email · ${state.cloudSync.lastSyncLabel}"
+                } else {
+                    "100% offline by default. Sign in optionally to sync events across devices."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (email == null) {
+                    OutlinedButton(
+                        onClick = { if (activity != null) onSignInGoogle(activity) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("google_signin_button"),
+                    ) {
+                        Text("Google Sign-In")
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = onSignOutGoogle,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
+                    ) {
+                        Text("Sign Out")
+                    }
+                }
+                Button(
+                    onClick = onSyncNow,
+                    enabled = !state.cloudSync.isSyncing,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("sync_now_button"),
+                ) {
+                    Text(if (state.cloudSync.isSyncing) "Syncing..." else "Sync Now")
+                }
+            }
         }
     }
 }
