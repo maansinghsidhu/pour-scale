@@ -28,13 +28,9 @@ appId: com.northfield.pourscale
     timeout: 15000
 - tapOn:
     id: "preview_pro_switch"
-- scrollUntilVisible:
-    element: "PourScale Pro Active"
-    direction: UP
-    timeout: 15000
-- assertVisible: "PourScale Pro Active"
 - tapOn:
     id: "close_sheet_button"
+- assertVisible: "Hospitality Prep Ledger · Pro"
 - scrollUntilVisible:
     element:
       id: "open_vendor_matrix_button"
