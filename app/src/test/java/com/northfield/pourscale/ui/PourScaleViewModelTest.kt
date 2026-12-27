@@ -95,7 +95,10 @@ class PourScaleViewModelTest {
                 syncRepo = CloudSyncRepository(context),
             ) as T
         }
-        viewModel = ViewModelProvider(ViewModelStoreOwner { store }, factory)[PourScaleViewModel::class.java]
+        val owner = object : ViewModelStoreOwner {
+            override val viewModelStore: ViewModelStore = store
+        }
+        viewModel = ViewModelProvider(owner, factory)[PourScaleViewModel::class.java]
     }
 
     @After
