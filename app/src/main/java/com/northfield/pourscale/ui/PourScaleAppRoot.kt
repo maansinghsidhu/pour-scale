@@ -3,7 +3,6 @@ package com.northfield.pourscale.ui
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -147,7 +146,11 @@ private fun PourScaleStageBody(
     context: Context,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.verticalScroll(rememberScrollState())) {
+    val scrollState = rememberScrollState()
+    LaunchedEffect(state.currentStage) {
+        scrollState.scrollTo(0)
+    }
+    Column(modifier = modifier.verticalScroll(scrollState)) {
         when (state.currentStage) {
             ScalerStage.PROFILE -> StageOneProfileScreen(
                 state = state,

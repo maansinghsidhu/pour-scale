@@ -106,6 +106,8 @@ class PourScaleUiTest {
 
         composeRule.onNodeWithTag("ai_inquiry_input")
             .performScrollTo()
+            .performClick()
+        composeRule.onNodeWithTag("ai_inquiry_input")
             .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
         composeRule.onNodeWithTag("ai_parse_button").performScrollTo().performClick()
 

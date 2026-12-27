@@ -140,6 +140,13 @@ class PourScaleViewModelTest {
         assertTrue(viewModel.uiState.value.entitlement.isPro)
 
         viewModel.createNewEvent()
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) {
+                while (viewModel.uiState.value.savedEvents.size < 2) {
+                    delay(10)
+                }
+            }
+        }
         advanceUntilIdle()
         assertEquals(2, viewModel.uiState.value.savedEvents.size)
         val pdfFile = viewModel.generateProposalPdf(context)
@@ -151,6 +158,13 @@ class PourScaleViewModelTest {
         awaitLoaded()
         advanceUntilIdle()
         viewModel.handleIncomingShareText("Need bar for 180 guests, 5 hours outdoor patio corporate gala.")
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) {
+                while (viewModel.uiState.value.activeInput.guestCount != 180) {
+                    delay(10)
+                }
+            }
+        }
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
