@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">Event Name</string>
+    <string name="guest_count_title">Guest Headcount</string>
+    <string name="cooler_canvas_title">Cooler &amp; Crate Packing</string>
+    <string name="cooler_canvas_subtitle">Tap a segment to inspect bottles, kegs &amp; ice</string>
+    <string name="tile_label">PourScale Prep</string>
+    <string name="widget_label">PourScale Event Prep</string>
+    <string name="widget_description">Live bottle, ice, and glassware counts for your active event</string>
+    <string name="shortcut_quote_short">Quote</string>
+    <string name="shortcut_quote_long">Open Ice &amp; Quote Preview</string>
+</resources>

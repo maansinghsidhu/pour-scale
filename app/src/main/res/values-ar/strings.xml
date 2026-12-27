@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">اسم الفعالية</string>
+    <string name="guest_count_title">عدد الضيوف</string>
+    <string name="cooler_canvas_title">تعبئة المبرد</string>
+    <string name="cooler_canvas_subtitle">انقر فوق جزء</string>
+    <string name="tile_label">إعداد</string>
+    <string name="widget_label">إعداد الفعالية</string>
+    <string name="widget_description">عدد مباشر</string>
+    <string name="shortcut_quote_short">عرض سعر</string>
+    <string name="shortcut_quote_long">فتح معاينة</string>
+</resources>

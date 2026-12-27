@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">Nama Acara</string>
+    <string name="guest_count_title">Jumlah Tamu</string>
+    <string name="cooler_canvas_title">Pengepakan</string>
+    <string name="cooler_canvas_subtitle">Ketuk segmen</string>
+    <string name="tile_label">Persiapan</string>
+    <string name="widget_label">Persiapan Acara</string>
+    <string name="widget_description">Penghitungan langsung</string>
+    <string name="shortcut_quote_short">Kutipan</string>
+    <string name="shortcut_quote_long">Buka Pratinjau</string>
+</resources>
