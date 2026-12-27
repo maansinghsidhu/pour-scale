@@ -56,10 +56,10 @@ import com.northfield.pourscale.domain.WeatherCondition
 import com.northfield.pourscale.ui.PourScaleUiState
 import com.northfield.pourscale.ui.components.CoolerPackingCanvas
 import com.northfield.pourscale.ui.theme.PourNumericText
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 @Composable
 fun StageOneProfileScreen(
