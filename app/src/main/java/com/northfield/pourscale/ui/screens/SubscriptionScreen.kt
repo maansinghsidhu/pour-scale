@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.BuildConfig
 import com.northfield.pourscale.data.billing.BillingProductId
 import com.northfield.pourscale.data.billing.BillingProductOffer
 import com.northfield.pourscale.data.billing.EntitlementState
@@ -80,10 +81,20 @@ fun SubscriptionScreen(
             Text("Restore Google Play Purchases")
         }
 
-        PreviewProSwitchCard(
-            checked = entitlement.debugPreviewProEnabled,
-            onToggle = onTogglePreviewPro,
+        Text(
+            text = "Subscriptions auto-renew through Google Play unless canceled at least " +
+                "24 hours before renewal in Google Play Subscriptions. " +
+                "Lifetime Pass is a one-time purchase.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        if (BuildConfig.DEBUG) {
+            PreviewProSwitchCard(
+                checked = entitlement.debugPreviewProEnabled,
+                onToggle = onTogglePreviewPro,
+            )
+        }
     }
 }
 
@@ -242,14 +253,30 @@ private fun OfferCard(
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = if (isBestValue) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        },
                     )
                 }
-                Text(offer.product.title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = offer.product.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isBestValue) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
                 Text(
                     text = "${offer.formattedPrice} ${offer.product.cadenceLabel}",
                     style = PourNumericText.CardMetric,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (isBestValue) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                 )
             }
             Button(

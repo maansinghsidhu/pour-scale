@@ -6,10 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.pourscale.ui.theme.PourNumericText
 
@@ -68,7 +67,7 @@ fun StepperHeader(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
+                        .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
                         .clip(CircleShape)
                         .background(
                             if (selected) {
@@ -76,7 +75,8 @@ fun StepperHeader(
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
-                        ),
+                        )
+                        .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -93,8 +93,7 @@ fun StepperHeader(
                     text = stage.shortTitle,
                     style = MaterialTheme.typography.labelLarge,
                     color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
             }
         }

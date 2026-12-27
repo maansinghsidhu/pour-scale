@@ -232,10 +232,14 @@ private fun VendorMatrixHeader(isPro: Boolean, onOpenUpgrade: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Liquor Vendor Cost Matrix", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = "Liquor Vendor Cost Matrix",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
         if (!isPro) {
             OutlinedButton(onClick = onOpenUpgrade) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.padding(end = 4.dp))

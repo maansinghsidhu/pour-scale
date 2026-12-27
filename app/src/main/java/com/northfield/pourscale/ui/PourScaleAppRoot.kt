@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,8 +38,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -222,7 +223,11 @@ private fun PourScaleModalSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(modifier = Modifier.navigationBarsPadding()) {
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .semantics { testTagsAsResourceId = true },
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -273,7 +278,6 @@ private fun PourScaleModalSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PourScaleTopBar(
     isPro: Boolean,
@@ -286,13 +290,22 @@ private fun PourScaleTopBar(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onBackground,
-        ),
-        title = {
-            Column {
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall,
@@ -303,41 +316,41 @@ private fun PourScaleTopBar(
                     color = subColor,
                 )
             }
-        },
-        actions = {
-            IconButton(
-                onClick = onOpenHistory,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp)
-                    .testTag("top_history_button"),
-            ) {
-                Icon(Icons.Outlined.FolderOpen, contentDescription = "Events and presets")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onOpenHistory,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .testTag("top_history_button"),
+                ) {
+                    Icon(Icons.Outlined.FolderOpen, contentDescription = "Events and presets")
+                }
+                IconButton(
+                    onClick = onOpenPro,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .testTag("top_pro_button"),
+                ) {
+                    Icon(
+                        Icons.Outlined.WorkspacePremium,
+                        contentDescription = "PourScale Pro",
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .testTag("top_settings_button"),
+                ) {
+                    Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                }
             }
-            IconButton(
-                onClick = onOpenPro,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp)
-                    .testTag("top_pro_button"),
-            ) {
-                Icon(
-                    Icons.Outlined.WorkspacePremium,
-                    contentDescription = "PourScale Pro",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp)
-                    .testTag("top_settings_button"),
-            ) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -419,7 +432,9 @@ private fun sharePlainText(context: Context, text: String, subject: String) {
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(intent, subject))
+    runCatching {
+        context.startActivity(Intent.createChooser(intent, subject))
+    }
 }
 
 private fun shareCsvFile(context: Context, csvBody: String, eventName: String) {

@@ -18,9 +18,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.lifecycleScope
 import com.northfield.pourscale.ui.PourScaleAppRoot
 import com.northfield.pourscale.ui.PourScaleViewModel
 import com.northfield.pourscale.ui.components.ScalerStage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val viewModel: PourScaleViewModel by viewModels {
@@ -39,7 +43,9 @@ class MainActivity : ComponentActivity() {
             },
         )
 
-        handleIncomingIntent(intent)
+        if (savedInstanceState == null) {
+            handleIncomingIntent(intent)
+        }
 
         setContent {
             Surface(
@@ -55,7 +61,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIncomingIntent(intent)
+        if (savedInstanceState == null) {
+            handleIncomingIntent(intent)
+        }
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
@@ -65,18 +73,23 @@ class MainActivity : ComponentActivity() {
                 val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
                 if (!sharedText.isNullOrBlank()) {
                     viewModel.handleIncomingShareText(sharedText)
+                    intent.action = null
                     return
                 }
                 val streamUri = readParcelableStream(intent)
                 if (streamUri != null) {
-                    val bitmap = decodeStreamBitmap(streamUri)
-                    if (bitmap != null) {
-                        viewModel.selectStage(ScalerStage.PROFILE)
-                        viewModel.parseInquiry(menuPhoto = bitmap)
+                    intent.action = null
+                    viewModel.selectStage(ScalerStage.PROFILE)
+                    lifecycleScope.launch {
+                        val bitmap = withContext(Dispatchers.IO) { decodeStreamBitmap(streamUri) }
+                        if (bitmap != null) {
+                            viewModel.parseInquiry(menuPhoto = bitmap)
+                        }
                     }
                 }
             }
             "com.northfield.pourscale.ACTION_OPEN_QUOTE" -> {
+                intent.action = null
                 viewModel.selectStage(ScalerStage.QUOTE)
             }
         }
@@ -92,10 +105,20 @@ class MainActivity : ComponentActivity() {
 
     private fun decodeStreamBitmap(uri: Uri): Bitmap? = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri))
+            val source = ImageDecoder.createSource(contentResolver, uri)
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                val maxDim = maxOf(info.size.width, info.size.height)
+                if (maxDim > MAX_SHARED_IMAGE_DIM) {
+                    decoder.setTargetSampleSize((maxDim + MAX_SHARED_IMAGE_DIM - 1) / MAX_SHARED_IMAGE_DIM)
+                }
+            }
         } else {
             @Suppress("DEPRECATION")
             MediaStore.Images.Media.getBitmap(contentResolver, uri)
         }
     }.getOrNull()
+
+    private companion object {
+        const val MAX_SHARED_IMAGE_DIM = 1280
+    }
 }

@@ -1,11 +1,18 @@
 # Keep Kotlinx Serialization models
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, EnclosingMethod
 -dontnote kotlinx.serialization.SerializationKt
 -keep,includedescriptorclasses class com.northfield.pourscale.domain.**$$serializer { *; }
+-keep,includedescriptorclasses class com.northfield.pourscale.data.**$$serializer { *; }
 -keepclassmembers class com.northfield.pourscale.domain.** {
     *** Companion;
 }
+-keepclassmembers class com.northfield.pourscale.data.** {
+    *** Companion;
+}
 -keepclasseswithmembers class com.northfield.pourscale.domain.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class com.northfield.pourscale.data.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 

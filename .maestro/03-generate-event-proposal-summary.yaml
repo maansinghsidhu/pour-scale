@@ -1,0 +1,57 @@
+appId: com.northfield.pourscale
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "stage_tab_quote"
+    timeout: 15000
+- tapOn:
+    id: "stage_tab_quote"
+- scrollUntilVisible:
+    element:
+      id: "proposal_total_quote"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "proposal_total_quote"
+- tapOn:
+    id: "top_pro_button"
+- extendedWaitUntil:
+    visible:
+      id: "close_sheet_button"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "preview_pro_switch"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "preview_pro_switch"
+- scrollUntilVisible:
+    element: "PourScale Pro Active"
+    direction: UP
+    timeout: 15000
+- assertVisible: "PourScale Pro Active"
+- tapOn:
+    id: "close_sheet_button"
+- scrollUntilVisible:
+    element:
+      id: "open_vendor_matrix_button"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "export_pdf_button"
+- assertVisible: "Export Branded PDF Proposal"
+- tapOn:
+    id: "open_vendor_matrix_button"
+- extendedWaitUntil:
+    visible:
+      id: "create_event_button"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Liquor Vendor Cost Matrix"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Liquor Vendor Cost Matrix"
+- takeScreenshot: "03_event_proposal_summary"

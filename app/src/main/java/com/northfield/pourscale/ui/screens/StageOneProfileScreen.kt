@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,6 +39,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -55,6 +57,9 @@ import com.northfield.pourscale.ui.PourScaleUiState
 import com.northfield.pourscale.ui.components.CoolerPackingCanvas
 import com.northfield.pourscale.ui.theme.PourNumericText
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun StageOneProfileScreen(
@@ -151,7 +156,7 @@ private fun GuestHeadcountCard(
                 OutlinedTextField(
                     value = guestCount.toString(),
                     onValueChange = { raw -> raw.filter { it.isDigit() }.toIntOrNull()?.let(onGuestCountChange) },
-                    label = { Text("Exact Guests (1–5000)") },
+                    label = { Text("Guests (1–5000)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier
@@ -370,11 +375,17 @@ private fun InquiryActionButtons(
     onParseInquiry: (Bitmap?) -> Unit,
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri: Uri? ->
         if (uri != null) {
-            onParseInquiry(decodeUriToBitmap(context, uri))
+            coroutineScope.launch {
+                val bitmap = withContext(Dispatchers.IO) { decodeUriToBitmap(context, uri) }
+                if (bitmap != null) {
+                    onParseInquiry(bitmap)
+                }
+            }
         }
     }
 
@@ -393,7 +404,9 @@ private fun InquiryActionButtons(
             if (isParsing) {
                 CircularProgressIndicator(
                     strokeWidth = 2.dp,
-                    modifier = Modifier.padding(end = 6.dp),
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .size(18.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             } else {
@@ -429,9 +442,16 @@ private fun InquiryActionButtons(
 private fun decodeUriToBitmap(context: Context, uri: Uri): Bitmap? = runCatching {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
-        ImageDecoder.decodeBitmap(source)
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val maxDim = maxOf(info.size.width, info.size.height)
+            if (maxDim > MAX_MENU_PHOTO_DIM) {
+                decoder.setTargetSampleSize((maxDim + MAX_MENU_PHOTO_DIM - 1) / MAX_MENU_PHOTO_DIM)
+            }
+        }
     } else {
         @Suppress("DEPRECATION")
         MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
     }
 }.getOrNull()
+
+private const val MAX_MENU_PHOTO_DIM = 1280

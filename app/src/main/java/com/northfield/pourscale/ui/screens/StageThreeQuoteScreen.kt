@@ -190,12 +190,13 @@ private fun ProposalQuoteCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "Client Proposal Quote",
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = String.format(Locale.US, "$%.2f", q.totalQuoteUsd),
@@ -205,22 +206,23 @@ private fun ProposalQuoteCard(
                 )
             }
 
+            OutlinedTextField(
+                value = input.serviceFeePerGuestUsd.toInt().toString(),
+                onValueChange = { raw ->
+                    raw.toDoubleOrNull()?.let { onRatesChange(it, input.iceBagRateUsd, input.glassRackRateUsd) }
+                },
+                label = { Text("Service Fee ($/Guest)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("rate_per_guest_input"),
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
-                    value = input.serviceFeePerGuestUsd.toInt().toString(),
-                    onValueChange = { raw ->
-                        raw.toDoubleOrNull()?.let { onRatesChange(it, input.iceBagRateUsd, input.glassRackRateUsd) }
-                    },
-                    label = { Text("$/Guest") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("rate_per_guest_input"),
-                )
                 OutlinedTextField(
                     value = String.format(Locale.US, "%.1f", input.iceBagRateUsd),
                     onValueChange = { raw ->
@@ -260,12 +262,14 @@ private fun ProposalQuoteCard(
 private fun QuoteLine(label: String, usd: Double) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
         Text(
             text = String.format(Locale.US, "$%.2f", usd),

@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.pourscale.BuildConfig
 import com.northfield.pourscale.data.preferences.AppPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,12 +106,14 @@ class PlayBillingEntitlementRepository(
     override fun launchPurchase(activity: Activity, productId: BillingProductId) {
         val details = productDetailsMap[productId.id]
         if (!billingClient.isReady || details == null) {
-            _state.update {
-                it.copy(
-                    statusMessage = "Play catalog is unavailable on this device. " +
-                        "Use Debug Preview Pro in Settings or test on Google Play.",
-                )
+            val fallbackHint = if (BuildConfig.DEBUG) {
+                "Play catalog is unavailable on this device. Use Preview Pro Mode (Offline QA) " +
+                    "or test with Google Play Billing."
+            } else {
+                "Google Play Billing is unavailable on this device. Verify Google Play Store " +
+                    "sign-in and try again."
             }
+            _state.update { it.copy(statusMessage = fallbackHint) }
             return
         }
 
@@ -290,13 +293,14 @@ class PlayBillingEntitlementRepository(
     }
 
     private fun recomputeTier(debugPreview: Boolean) {
-        val proActive = playOwnedProductId != null || debugPreview
+        val effectivePreview = BuildConfig.DEBUG && debugPreview
+        val proActive = playOwnedProductId != null || effectivePreview
         _state.update { current ->
             current.copy(
                 tier = if (proActive) AppTier.PRO else AppTier.FREE,
-                activeProductId = playOwnedProductId ?: if (debugPreview) "preview_pro" else null,
+                activeProductId = playOwnedProductId ?: if (effectivePreview) "preview_pro" else null,
                 isPendingPurchase = hasPendingPlayPurchase,
-                debugPreviewProEnabled = debugPreview,
+                debugPreviewProEnabled = effectivePreview,
             )
         }
     }

@@ -95,7 +95,7 @@ fun SettingsSheet(
         OutlinedButton(
             onClick = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
-                context.startActivity(intent)
+                runCatching { context.startActivity(intent) }
             },
             modifier = Modifier
                 .fillMaxWidth()
