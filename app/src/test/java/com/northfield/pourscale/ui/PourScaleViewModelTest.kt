@@ -18,6 +18,7 @@ import com.northfield.pourscale.domain.WeatherCondition
 import com.northfield.pourscale.ui.components.ScalerStage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,6 +26,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,10 +75,10 @@ class PourScaleViewModelTest {
             .build()
         fakeEntitlement = FakeEntitlementRepository()
         viewModel = PourScaleViewModel(
-            eventRepo = EventRepository(db),
-            prefsRepo = AppPreferencesRepository(context),
+            eventRepo = EventRepository(db, ioDispatcher = testDispatcher),
+            prefsRepo = AppPreferencesRepository(context, ioDispatcher = testDispatcher),
             entitlementRepo = fakeEntitlement,
-            aiRepo = MenuPrepAiRepository(context),
+            aiRepo = MenuPrepAiRepository(context, ioDispatcher = testDispatcher),
             syncRepo = CloudSyncRepository(context),
         )
     }
@@ -86,8 +89,19 @@ class PourScaleViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private suspend fun awaitLoaded() {
+        withContext(Dispatchers.Default) {
+            withTimeout(5000) {
+                while (viewModel.uiState.value.isLoading) {
+                    delay(10)
+                }
+            }
+        }
+    }
+
     @Test
-    fun `updating guest count and weather recalculates state flow and navigates stages`() = runTest {
+    fun `updating guest count and weather recalculates state flow and navigates stages`() = runTest(testDispatcher) {
+        awaitLoaded()
         advanceUntilIdle()
         viewModel.uiState.test {
             val initial = awaitItem()
@@ -111,7 +125,8 @@ class PourScaleViewModelTest {
     }
 
     @Test
-    fun `free tier blocks second event and pro preview unlocks multi event and pdf`() = runTest {
+    fun `free tier blocks second event and pro preview unlocks multi event and pdf`() = runTest(testDispatcher) {
+        awaitLoaded()
         advanceUntilIdle()
         val context = ApplicationProvider.getApplicationContext<Context>()
 
@@ -132,7 +147,8 @@ class PourScaleViewModelTest {
     }
 
     @Test
-    fun `share intent text auto scales headcount and duration`() = runTest {
+    fun `share intent text auto scales headcount and duration`() = runTest(testDispatcher) {
+        awaitLoaded()
         advanceUntilIdle()
         viewModel.handleIncomingShareText("Need bar for 180 guests, 5 hours outdoor patio corporate gala.")
         advanceUntilIdle()

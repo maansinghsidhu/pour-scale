@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private class UiTestEntitlementRepo : EntitlementRepository {
     private val _state = MutableStateFlow(EntitlementState())
@@ -48,6 +50,7 @@ private class UiTestEntitlementRepo : EntitlementRepository {
 }
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h915dp")
 class PourScaleUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -80,16 +83,17 @@ class PourScaleUiTest {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
+        composeRule.waitUntil(timeoutMillis = 5000) { !viewModel.uiState.value.isLoading }
 
-        composeRule.onNodeWithTag("cooler_packing_canvas").assertIsDisplayed()
-        composeRule.onNodeWithTag("guest_plus_button").performClick()
+        composeRule.onNodeWithTag("cooler_packing_canvas").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("guest_plus_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("guest_count_value").assertTextContains("130")
 
         composeRule.onNodeWithTag("bottom_next_button").performClick()
-        composeRule.onNodeWithTag("depletion_timeline_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("depletion_timeline_canvas").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("bottom_next_button").performClick()
-        composeRule.onNodeWithTag("proposal_total_quote").assertIsDisplayed()
+        composeRule.onNodeWithTag("proposal_total_quote").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("total_ice_metric").assertIsDisplayed()
     }
 
@@ -98,14 +102,16 @@ class PourScaleUiTest {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
+        composeRule.waitUntil(timeoutMillis = 5000) { !viewModel.uiState.value.isLoading }
 
         composeRule.onNodeWithTag("ai_inquiry_input")
+            .performScrollTo()
             .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
-        composeRule.onNodeWithTag("ai_parse_button").performClick()
+        composeRule.onNodeWithTag("ai_parse_button").performScrollTo().performClick()
 
-        composeRule.waitUntil(timeoutMillis = 3000) {
+        composeRule.waitUntil(timeoutMillis = 5000) {
             viewModel.uiState.value.activeInput.guestCount == 210
         }
-        composeRule.onNodeWithTag("guest_count_value").assertTextContains("210")
+        composeRule.onNodeWithTag("guest_count_value").performScrollTo().assertTextContains("210")
     }
 }

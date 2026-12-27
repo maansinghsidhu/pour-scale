@@ -9,12 +9,16 @@ import com.northfield.pourscale.domain.DrinkMixRatios
 import com.northfield.pourscale.domain.DrinkPreset
 import com.northfield.pourscale.domain.EventScalerInput
 import com.northfield.pourscale.domain.VendorOption
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-class EventRepository(private val database: PourScaleDatabase) {
+class EventRepository(
+    private val database: PourScaleDatabase,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
     private val eventDao = database.eventPlanDao()
     private val vendorDao = database.vendorPriceDao()
     private val presetDao = database.drinkPresetDao()
@@ -52,7 +56,7 @@ class EventRepository(private val database: PourScaleDatabase) {
         }
     }
 
-    suspend fun ensureSeedData() = withContext(Dispatchers.IO) {
+    suspend fun ensureSeedData() = withContext(ioDispatcher) {
         if (eventDao.count() == 0) {
             eventDao.upsert(
                 EventPlanEntity.fromDomain(
@@ -74,7 +78,7 @@ class EventRepository(private val database: PourScaleDatabase) {
         }
     }
 
-    suspend fun saveEvent(input: EventScalerInput) = withContext(Dispatchers.IO) {
+    suspend fun saveEvent(input: EventScalerInput) = withContext(ioDispatcher) {
         eventDao.upsert(
             EventPlanEntity.fromDomain(
                 input.copy(updatedAtEpochMs = System.currentTimeMillis()),
@@ -82,7 +86,7 @@ class EventRepository(private val database: PourScaleDatabase) {
         )
     }
 
-    suspend fun importEvents(inputs: List<EventScalerInput>) = withContext(Dispatchers.IO) {
+    suspend fun importEvents(inputs: List<EventScalerInput>) = withContext(ioDispatcher) {
         val now = System.currentTimeMillis()
         eventDao.upsertAll(
             inputs.mapIndexed { idx, item ->
@@ -91,19 +95,19 @@ class EventRepository(private val database: PourScaleDatabase) {
         )
     }
 
-    suspend fun deleteEvent(id: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteEvent(id: String) = withContext(ioDispatcher) {
         eventDao.deleteById(id)
     }
 
-    suspend fun getEventById(id: String): EventScalerInput? = withContext(Dispatchers.IO) {
+    suspend fun getEventById(id: String): EventScalerInput? = withContext(ioDispatcher) {
         eventDao.getById(id)?.toDomain()
     }
 
-    suspend fun getAllEventsSnapshot(): List<EventScalerInput> = withContext(Dispatchers.IO) {
+    suspend fun getAllEventsSnapshot(): List<EventScalerInput> = withContext(ioDispatcher) {
         eventDao.getAll().map { it.toDomain() }
     }
 
-    suspend fun savePreset(preset: DrinkPreset) = withContext(Dispatchers.IO) {
+    suspend fun savePreset(preset: DrinkPreset) = withContext(ioDispatcher) {
         presetDao.upsert(
             DrinkPresetEntity(
                 id = preset.id,

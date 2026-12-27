@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -30,7 +31,10 @@ data class AppPreferences(
     val lastSyncedIso: String = "",
 )
 
-class AppPreferencesRepository(private val context: Context) {
+class AppPreferencesRepository(
+    private val context: Context,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
     private object Keys {
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val DEBUG_PREVIEW_PRO = booleanPreferencesKey("debug_preview_pro")
@@ -59,30 +63,30 @@ class AppPreferencesRepository(private val context: Context) {
         )
     }
 
-    suspend fun getSnapshot(): AppPreferences = withContext(Dispatchers.IO) {
+    suspend fun getSnapshot(): AppPreferences = withContext(ioDispatcher) {
         preferencesFlow.first()
     }
 
     suspend fun setUseDynamicColor(enabled: Boolean) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             context.pourScaleDataStore.edit { it[Keys.USE_DYNAMIC_COLOR] = enabled }
         }
     }
 
     suspend fun setDebugPreviewPro(enabled: Boolean) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             context.pourScaleDataStore.edit { it[Keys.DEBUG_PREVIEW_PRO] = enabled }
         }
     }
 
     suspend fun setCompanyBrandName(name: String) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             context.pourScaleDataStore.edit { it[Keys.COMPANY_BRAND] = name.take(64) }
         }
     }
 
     suspend fun setActiveEventId(eventId: String) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             context.pourScaleDataStore.edit { it[Keys.ACTIVE_EVENT_ID] = eventId }
         }
     }
@@ -93,7 +97,7 @@ class AppPreferencesRepository(private val context: Context) {
         spillagePercent: Double,
         glasswareBufferPercent: Double,
     ) {
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             context.pourScaleDataStore.edit {
                 it[Keys.DEFAULT_WINE_POUR_OZ] = winePourOz.coerceIn(3.0, 9.0)
                 it[Keys.DEFAULT_SPIRIT_POUR_OZ] = spiritPourOz.coerceIn(1.0, 3.0)

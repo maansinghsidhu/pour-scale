@@ -12,6 +12,7 @@ import com.northfield.pourscale.domain.ChafingCourseStyle
 import com.northfield.pourscale.domain.LocalInquiryParser
 import com.northfield.pourscale.domain.ParsedInquiryResult
 import com.northfield.pourscale.domain.WeatherCondition
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -30,14 +31,17 @@ private data class GeminiMenuParsePayload(
     val confidenceSummary: String? = null,
 )
 
-class MenuPrepAiRepository(private val context: Context) {
+class MenuPrepAiRepository(
+    private val context: Context,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
     private val appContext = context.applicationContext
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun parseMenuOrInquiry(
         inquiryText: String,
         menuPhoto: Bitmap? = null,
-    ): ParsedInquiryResult = withContext(Dispatchers.IO) {
+    ): ParsedInquiryResult = withContext(ioDispatcher) {
         val localBaseline = LocalInquiryParser.parse(inquiryText)
         val hasFirebase = runCatching { FirebaseApp.getApps(appContext).isNotEmpty() }.getOrDefault(false)
         if (!hasFirebase) {
