@@ -27,11 +27,8 @@ import com.northfield.pourscale.data.preferences.AppPreferencesRepository
 import com.northfield.pourscale.data.sync.CloudSyncRepository
 import com.northfield.pourscale.ui.components.ScalerStage
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -41,6 +38,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 import java.io.File
 
 private class UiTestEntitlementRepo : EntitlementRepository {
@@ -98,13 +96,6 @@ class PourScaleUiTest {
             override val viewModelStore: ViewModelStore = store
         }
         viewModel = ViewModelProvider(owner, factory)[PourScaleViewModel::class.java]
-        runBlocking {
-            withTimeout(5000) {
-                while (viewModel.uiState.value.isLoading) {
-                    delay(10)
-                }
-            }
-        }
     }
 
     @After
@@ -113,12 +104,20 @@ class PourScaleUiTest {
         db.close()
     }
 
+    private fun awaitLoaded() {
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            ShadowLooper.idleMainLooper()
+            !viewModel.uiState.value.isLoading
+        }
+        composeRule.waitForIdle()
+    }
+
     @Test
     fun stepperWalksAllThreeStagesAndUpdatesCanvasAndQuote() {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
-        composeRule.waitForIdle()
+        awaitLoaded()
 
         composeRule.onNodeWithTag("cooler_packing_canvas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("guest_plus_button").performScrollTo().performClick()
@@ -141,7 +140,7 @@ class PourScaleUiTest {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
-        composeRule.waitForIdle()
+        awaitLoaded()
 
         composeRule.onNodeWithTag("ai_inquiry_input")
             .performScrollTo()
@@ -154,6 +153,7 @@ class PourScaleUiTest {
         composeRule.onNodeWithTag("ai_parse_button")
             .performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick)
+        ShadowLooper.idleMainLooper()
         composeRule.waitForIdle()
 
         assertEquals(
