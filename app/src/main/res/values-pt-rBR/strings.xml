@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">Nome do evento</string>
+    <string name="guest_count_title">Numero de convidados</string>
+    <string name="cooler_canvas_title">Organizacao de caixas e cooler</string>
+    <string name="cooler_canvas_subtitle">Toque em um segmento para inspecionar garrafas, barriles e gelo</string>
+    <string name="tile_label">Prep PourScale</string>
+    <string name="widget_label">Prep de Evento PourScale</string>
+    <string name="widget_description">Contagem ao vivo de garrafas, gelo e copos para seu evento ativo</string>
+    <string name="shortcut_quote_short">Orcamento</string>
+    <string name="shortcut_quote_long">Abrir previa de gelo e orcamento</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">活动名称</string>
+    <string name="guest_count_title">宾客人数</string>
+    <string name="cooler_canvas_title">冰柜打包</string>
+    <string name="cooler_canvas_subtitle">点击分段检查</string>
+    <string name="tile_label">PourScale 备料</string>
+    <string name="widget_label">PourScale 活动备料</string>
+    <string name="widget_description">实时查看数量</string>
+    <string name="shortcut_quote_short">报价</string>
+    <string name="shortcut_quote_long">打开预览</string>
+</resources>

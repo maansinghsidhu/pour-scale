@@ -1,0 +1,111 @@
+package com.northfield.pourscale.ui
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.northfield.pourscale.data.EventRepository
+import com.northfield.pourscale.data.ai.MenuPrepAiRepository
+import com.northfield.pourscale.data.billing.AppTier
+import com.northfield.pourscale.data.billing.BillingProductId
+import com.northfield.pourscale.data.billing.EntitlementRepository
+import com.northfield.pourscale.data.billing.EntitlementState
+import com.northfield.pourscale.data.local.PourScaleDatabase
+import com.northfield.pourscale.data.preferences.AppPreferencesRepository
+import com.northfield.pourscale.data.sync.CloudSyncRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+private class UiTestEntitlementRepo : EntitlementRepository {
+    private val _state = MutableStateFlow(EntitlementState())
+    override val state: StateFlow<EntitlementState> = _state
+
+    override fun initialize() = Unit
+    override fun refreshPurchases() = Unit
+    override fun launchPurchase(activity: android.app.Activity, productId: BillingProductId) = Unit
+    override fun restorePurchases() = Unit
+    override fun clearStatusMessage() {
+        _state.value = _state.value.copy(statusMessage = null)
+    }
+
+    override suspend fun setDebugPreviewPro(enabled: Boolean) {
+        _state.value = _state.value.copy(
+            tier = if (enabled) AppTier.PRO else AppTier.FREE,
+            debugPreviewProEnabled = enabled,
+        )
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class PourScaleUiTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private lateinit var db: PourScaleDatabase
+    private lateinit var viewModel: PourScaleViewModel
+
+    @Before
+    fun setup() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, PourScaleDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        viewModel = PourScaleViewModel(
+            eventRepo = EventRepository(db),
+            prefsRepo = AppPreferencesRepository(context),
+            entitlementRepo = UiTestEntitlementRepo(),
+            aiRepo = MenuPrepAiRepository(context),
+            syncRepo = CloudSyncRepository(context),
+        )
+    }
+
+    @After
+    fun teardown() {
+        db.close()
+    }
+
+    @Test
+    fun stepperWalksAllThreeStagesAndUpdatesCanvasAndQuote() {
+        composeRule.setContent {
+            PourScaleAppRoot(viewModel = viewModel)
+        }
+
+        composeRule.onNodeWithTag("cooler_packing_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("guest_plus_button").performClick()
+        composeRule.onNodeWithTag("guest_count_value").assertTextContains("130")
+
+        composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.onNodeWithTag("depletion_timeline_canvas").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.onNodeWithTag("proposal_total_quote").assertIsDisplayed()
+        composeRule.onNodeWithTag("total_ice_metric").assertIsDisplayed()
+    }
+
+    @Test
+    fun inquiryParserUpdatesHeadcountFromPastedEmail() {
+        composeRule.setContent {
+            PourScaleAppRoot(viewModel = viewModel)
+        }
+
+        composeRule.onNodeWithTag("ai_inquiry_input")
+            .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
+        composeRule.onNodeWithTag("ai_parse_button").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 3000) {
+            viewModel.uiState.value.activeInput.guestCount == 210
+        }
+        composeRule.onNodeWithTag("guest_count_value").assertTextContains("210")
+    }
+}

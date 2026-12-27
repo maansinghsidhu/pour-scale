@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">イベント名</string>
+    <string name="guest_count_title">ゲスト数</string>
+    <string name="cooler_canvas_title">クーラーパッキング</string>
+    <string name="cooler_canvas_subtitle">セグメントをタップ</string>
+    <string name="tile_label">PourScale準備</string>
+    <string name="widget_label">PourScaleイベント準備</string>
+    <string name="widget_description">ライブカウント</string>
+    <string name="shortcut_quote_short">見積</string>
+    <string name="shortcut_quote_long">プレビューを開く</string>
+</resources>

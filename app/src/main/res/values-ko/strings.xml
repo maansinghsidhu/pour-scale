@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">이벤트 이름</string>
+    <string name="guest_count_title">게스트 인원</string>
+    <string name="cooler_canvas_title">쿨러 패킹</string>
+    <string name="cooler_canvas_subtitle">세그먼트 탭</string>
+    <string name="tile_label">PourScale 준비</string>
+    <string name="widget_label">PourScale 이벤트 준비</string>
+    <string name="widget_description">실시간 카운트</string>
+    <string name="shortcut_quote_short">견적</string>
+    <string name="shortcut_quote_long">미리보기 열기</string>
+</resources>

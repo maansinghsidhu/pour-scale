@@ -1,0 +1,253 @@
+package com.northfield.pourscale.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.domain.DrinkPreset
+import com.northfield.pourscale.domain.EventScalerInput
+import com.northfield.pourscale.domain.VendorCostComparison
+import com.northfield.pourscale.ui.PourScaleUiState
+import com.northfield.pourscale.ui.theme.PourNumericText
+import java.util.Locale
+
+@Composable
+fun HistoryAndVendorsScreen(
+    state: PourScaleUiState,
+    onCreateEvent: () -> Unit,
+    onSelectEvent: (EventScalerInput) -> Unit,
+    onDeleteEvent: (String) -> Unit,
+    onApplyPreset: (DrinkPreset) -> Unit,
+    onOpenUpgrade: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var pendingDelete by remember { mutableStateOf<EventScalerInput?>(null) }
+
+    pendingDelete?.let { event ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete Event?") },
+            text = { Text("Remove \"${event.eventName}\" from your prep ledger? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteEvent(event.id)
+                        pendingDelete = null
+                    },
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Saved Events", style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        text = if (state.entitlement.isPro) {
+                            "Pro Unlimited Event History"
+                        } else {
+                            "Free Tier: 1 Active Event"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Button(
+                    onClick = onCreateEvent,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("create_event_button"),
+                ) {
+                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                    Text("New Event")
+                }
+            }
+        }
+
+        items(state.savedEvents, key = { it.id }) { evt ->
+            val isActive = evt.id == state.activeInput.id
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (isActive) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelectEvent(evt) },
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(evt.eventName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "${evt.guestCount} guests · ${evt.durationHours}h · ${evt.barServiceStyle.label}",
+                            style = PourNumericText.CompactMetric,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (isActive) {
+                        Icon(
+                            Icons.Outlined.CheckCircle,
+                            contentDescription = "Active event",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (state.savedEvents.size > 1) {
+                        IconButton(onClick = { pendingDelete = evt }) {
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${evt.eventName}")
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "Bar Package Presets",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+
+        items(state.presets, key = { it.id }) { preset ->
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onApplyPreset(preset) }
+                    .testTag("preset_${preset.id}"),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(preset.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = preset.notes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Liquor Vendor Cost Matrix", style = MaterialTheme.typography.headlineSmall)
+                if (!state.entitlement.isPro) {
+                    OutlinedButton(onClick = onOpenUpgrade) {
+                        Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                        Text("Unlock Pro")
+                    }
+                }
+            }
+        }
+
+        items(state.vendorComparisons, key = { it.vendor.id }) { item ->
+            VendorComparisonRow(item = item, isPro = state.entitlement.isPro)
+        }
+    }
+}
+
+@Composable
+private fun VendorComparisonRow(
+    item: VendorCostComparison,
+    isPro: Boolean,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (item.isBestValue && isPro) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(item.vendor.vendorName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = if (item.isBestValue) "Lowest estimated wholesale total" else "Standard wholesale tier",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = if (isPro) {
+                    String.format(Locale.US, "$%.2f", item.estimatedTotalUsd)
+                } else {
+                    "Pro"
+                },
+                style = PourNumericText.CardMetric,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
+}

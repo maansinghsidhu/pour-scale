@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">Nom de evenement</string>
+    <string name="guest_count_title">Nombre invites</string>
+    <string name="cooler_canvas_title">Rangement glaciere et caisses</string>
+    <string name="cooler_canvas_subtitle">Touchez un segment pour inspecter bouteilles, futs et glacons</string>
+    <string name="tile_label">Prepa PourScale</string>
+    <string name="widget_label">Prepa evenement PourScale</string>
+    <string name="widget_description">Comptage en direct des bouteilles, de la glace et de la verrerie</string>
+    <string name="shortcut_quote_short">Devis</string>
+    <string name="shortcut_quote_long">Ouvrir l'apercu</string>
+</resources>

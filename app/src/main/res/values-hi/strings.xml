@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">कार्यक्रम नाम</string>
+    <string name="guest_count_title">मेहमान संख्या</string>
+    <string name="cooler_canvas_title">कूलर पैकिंग</string>
+    <string name="cooler_canvas_subtitle">खंड पर टैप करें</string>
+    <string name="tile_label">PourScale तैयारी</string>
+    <string name="widget_label">PourScale इवेंट तैयारी</string>
+    <string name="widget_description">लाइव गिनती</string>
+    <string name="shortcut_quote_short">उद्धरण</string>
+    <string name="shortcut_quote_long">पूर्वावलोकन खोलें</string>
+</resources>

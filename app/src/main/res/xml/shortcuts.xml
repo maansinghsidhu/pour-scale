@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_pour"
+        android:shortcutId="open_quote"
+        android:shortcutLongLabel="@string/shortcut_quote_long"
+        android:shortcutShortLabel="@string/shortcut_quote_short">
+        <intent
+            android:action="com.northfield.pourscale.ACTION_OPEN_QUOTE"
+            android:targetClass="com.northfield.pourscale.MainActivity"
+            android:targetPackage="com.northfield.pourscale" />
+    </shortcut>
+</shortcuts>

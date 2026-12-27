@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PourScale</string>
+    <string name="event_name_label">Nome evento</string>
+    <string name="guest_count_title">Numero ospiti</string>
+    <string name="cooler_canvas_title">Imballaggio borse</string>
+    <string name="cooler_canvas_subtitle">Tocca un segmento</string>
+    <string name="tile_label">Prep PourScale</string>
+    <string name="widget_label">Prep evento PourScale</string>
+    <string name="widget_description">Conteggio in tempo reale</string>
+    <string name="shortcut_quote_short">Preventivo</string>
+    <string name="shortcut_quote_long">Apri anteprima</string>
+</resources>
