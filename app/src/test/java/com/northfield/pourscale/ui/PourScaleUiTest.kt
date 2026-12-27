@@ -75,10 +75,10 @@ class PourScaleUiTest {
             .build()
         val prefsFile = tempFolder.newFile("ui_test.preferences_pb")
         viewModel = PourScaleViewModel(
-            eventRepo = EventRepository(db),
+            eventRepo = EventRepository(db, ioDispatcher = Dispatchers.Main.immediate),
             prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, Dispatchers.IO),
             entitlementRepo = UiTestEntitlementRepo(),
-            aiRepo = MenuPrepAiRepository(context),
+            aiRepo = MenuPrepAiRepository(context, ioDispatcher = Dispatchers.Main.immediate),
             syncRepo = CloudSyncRepository(context),
         )
     }
@@ -122,9 +122,14 @@ class PourScaleUiTest {
             .performScrollTo()
             .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
         composeRule.waitForIdle()
+        assertEquals(
+            "Outdoor reception for 210 guests, 4 hours, beer and wine.",
+            viewModel.uiState.value.inquiryText,
+        )
         composeRule.onNodeWithTag("ai_parse_button")
             .performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
 
         composeRule.waitUntil(timeoutMillis = 5000) {
             viewModel.uiState.value.activeInput.guestCount == 210
