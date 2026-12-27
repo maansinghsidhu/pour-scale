@@ -13,9 +13,10 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.layout.Arrangement
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
@@ -68,7 +69,8 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
                 .background(GlanceTheme.colors.surface)
                 .clickable(actionStartActivity<MainActivity>())
                 .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+            horizontalAlignment = Alignment.Start,
         ) {
             Column {
                 Text(
@@ -90,21 +92,23 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
                 )
             }
 
+            Spacer(modifier = GlanceModifier.defaultWeight())
+
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
-                horizontalAlignment = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                WidgetStat("$guestCount", "Guests")
-                WidgetStat("$bottles", "Bottles")
-                WidgetStat("${iceLbs}lb", "Ice")
-                WidgetStat("$racks", "Racks")
+                WidgetStat("$guestCount", "Guests", GlanceModifier.defaultWeight())
+                WidgetStat("$bottles", "Bottles", GlanceModifier.defaultWeight())
+                WidgetStat("${iceLbs}lb", "Ice", GlanceModifier.defaultWeight())
+                WidgetStat("$racks", "Racks", GlanceModifier.defaultWeight())
             }
         }
     }
 
     @Composable
-    private fun WidgetStat(value: String, label: String) {
-        Column {
+    private fun WidgetStat(value: String, label: String, modifier: GlanceModifier = GlanceModifier) {
+        Column(modifier = modifier) {
             Text(
                 text = value,
                 style = TextStyle(
