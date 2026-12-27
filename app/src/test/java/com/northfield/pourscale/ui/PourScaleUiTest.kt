@@ -75,7 +75,7 @@ class PourScaleUiTest {
             .build()
         val prefsFile = tempFolder.newFile("ui_test.preferences_pb")
         viewModel = PourScaleViewModel(
-            eventRepo = EventRepository(db, ioDispatcher = Dispatchers.Main.immediate),
+            eventRepo = EventRepository(db),
             prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, Dispatchers.IO),
             entitlementRepo = UiTestEntitlementRepo(),
             aiRepo = MenuPrepAiRepository(context, ioDispatcher = Dispatchers.Main.immediate),
