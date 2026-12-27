@@ -291,13 +291,13 @@ private fun LegendWrapRow() {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        LegendChip("Wine", CanvasCopperWine)
-        LegendChip("Spirits", CanvasAmberSpirit)
-        LegendChip("Beer", CanvasSageBeer)
-        LegendChip("Mixers", CanvasSoftMixer)
-        LegendChip("Chill Ice", CanvasChillIce)
-        LegendChip("Serve Ice", CanvasServeIce)
-        LegendChip("Racks", CanvasPewterRack)
+        LegendChip(stringResource(R.string.legend_wine), CanvasCopperWine)
+        LegendChip(stringResource(R.string.legend_spirits), CanvasAmberSpirit)
+        LegendChip(stringResource(R.string.legend_beer), CanvasSageBeer)
+        LegendChip(stringResource(R.string.legend_mixers), CanvasSoftMixer)
+        LegendChip(stringResource(R.string.legend_chill_ice), CanvasChillIce)
+        LegendChip(stringResource(R.string.legend_serve_ice), CanvasServeIce)
+        LegendChip(stringResource(R.string.legend_racks), CanvasPewterRack)
     }
 }
 

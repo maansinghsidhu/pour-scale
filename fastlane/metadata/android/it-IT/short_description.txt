@@ -1,1 +1,1 @@
-Bottiglie, fusti, ghiaccio e bicchieri esatti per ogni evento — offline.
+Calcolatore offline di bottiglie, fusti, ghiaccio e vassoi per ogni evento.

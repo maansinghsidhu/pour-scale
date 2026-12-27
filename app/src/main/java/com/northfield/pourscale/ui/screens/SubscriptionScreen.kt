@@ -27,7 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.BuildConfig
+import com.northfield.pourscale.R
 import com.northfield.pourscale.data.billing.BillingProductId
 import com.northfield.pourscale.data.billing.BillingProductOffer
 import com.northfield.pourscale.data.billing.EntitlementState
@@ -77,13 +80,21 @@ fun SubscriptionScreen(
                 .heightIn(min = 48.dp)
                 .testTag("restore_purchases_button"),
         ) {
-            Text("Restore Google Play Purchases")
+            Text(stringResource(R.string.action_restore_purchases))
         }
 
-        PreviewProSwitchCard(
-            checked = entitlement.debugPreviewProEnabled,
-            onToggle = onTogglePreviewPro,
+        Text(
+            text = stringResource(R.string.subscription_disclosure),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        if (BuildConfig.DEBUG) {
+            PreviewProSwitchCard(
+                checked = entitlement.debugPreviewProEnabled,
+                onToggle = onTogglePreviewPro,
+            )
+        }
     }
 }
 
@@ -109,13 +120,13 @@ private fun SubscriptionHeaderCard(isPro: Boolean) {
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = if (isPro) "PourScale Pro Active" else "Upgrade to PourScale Pro",
+                    text = stringResource(if (isPro) R.string.pro_active_title else R.string.pro_upgrade_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Text(
-                text = "Built for mobile bartenders, banquet captains & boutique caterers.",
+                text = stringResource(R.string.pro_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -130,7 +141,7 @@ private fun PendingPurchaseBanner() {
         color = MaterialTheme.colorScheme.tertiaryContainer,
     ) {
         Text(
-            text = "A Play Store purchase is pending confirmation. Pro unlocks once payment clears.",
+            text = stringResource(R.string.pending_purchase_notice),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.padding(14.dp),
@@ -156,9 +167,9 @@ private fun PreviewProSwitchCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Preview Pro Mode (Offline QA)", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.preview_pro_title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "Test Pro PDF proposals, Vendor Matrix & AI OCR without live Play Billing.",
+                    text = stringResource(R.string.preview_pro_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -175,11 +186,11 @@ private fun PreviewProSwitchCard(
 @Composable
 private fun ProFeatureListCard() {
     val features = listOf(
-        "Gemini 2.5 Flash menu-photo & email inquiry auto-scaler",
-        "Branded offline PDF client bar & ice proposal export",
-        "Unlimited multi-event calendar history & custom bar presets",
-        "Liquor vendor wholesale cost-comparison matrix",
-        "Optional multi-device Google Sign-In cloud backup",
+        stringResource(R.string.pro_feature_ai),
+        stringResource(R.string.pro_feature_pdf),
+        stringResource(R.string.pro_feature_history),
+        stringResource(R.string.pro_feature_vendors),
+        stringResource(R.string.pro_feature_sync),
     )
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -192,7 +203,7 @@ private fun ProFeatureListCard() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Included in Pro", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.included_in_pro_title), style = MaterialTheme.typography.titleMedium)
             HorizontalDivider()
             features.forEach { line ->
                 Row(
@@ -242,14 +253,30 @@ private fun OfferCard(
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = if (isBestValue) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        },
                     )
                 }
-                Text(offer.product.title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = offer.product.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isBestValue) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
                 Text(
                     text = "${offer.formattedPrice} ${offer.product.cadenceLabel}",
                     style = PourNumericText.CardMetric,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (isBestValue) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                 )
             }
             Button(
@@ -259,7 +286,7 @@ private fun OfferCard(
                     .heightIn(min = 48.dp)
                     .testTag("buy_${offer.product.id}"),
             ) {
-                Text(if (isOwned) "Active" else "Choose")
+                Text(stringResource(if (isOwned) R.string.action_active else R.string.action_choose))
             }
         }
     }

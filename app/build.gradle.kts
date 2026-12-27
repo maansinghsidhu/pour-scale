@@ -111,6 +111,12 @@ android {
         }
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -181,4 +187,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+tasks.matching { it.name == "kspDebugKotlin" || it.name == "kspDebugUnitTestKotlin" }.configureEach {
+    mustRunAfter("kspReleaseKotlin")
 }

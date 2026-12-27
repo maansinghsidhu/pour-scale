@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,6 +39,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -54,6 +56,9 @@ import com.northfield.pourscale.domain.WeatherCondition
 import com.northfield.pourscale.ui.PourScaleUiState
 import com.northfield.pourscale.ui.components.CoolerPackingCanvas
 import com.northfield.pourscale.ui.theme.PourNumericText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -151,7 +156,7 @@ private fun GuestHeadcountCard(
                 OutlinedTextField(
                     value = guestCount.toString(),
                     onValueChange = { raw -> raw.filter { it.isDigit() }.toIntOrNull()?.let(onGuestCountChange) },
-                    label = { Text("Exact Guests (1–5000)") },
+                    label = { Text(stringResource(R.string.guests_exact_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier
@@ -161,7 +166,7 @@ private fun GuestHeadcountCard(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Service: ${durationHours.toInt()} hrs",
+                        text = stringResource(R.string.service_duration_label, durationHours.toInt()),
                         style = PourNumericText.CompactMetric,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -215,7 +220,7 @@ private fun GuestStepperHeader(
                     .widthIn(min = 48.dp)
                     .testTag("guest_minus_button"),
             ) {
-                Icon(Icons.Outlined.Remove, contentDescription = "Decrease guests by 10")
+                Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.decrease_guests_desc))
             }
             Text(
                 text = "$guestCount",
@@ -233,7 +238,7 @@ private fun GuestStepperHeader(
                     .widthIn(min = 48.dp)
                     .testTag("guest_plus_button"),
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Increase guests by 10")
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.increase_guests_desc))
             }
         }
     }
@@ -258,7 +263,7 @@ private fun EnvironmentAndStyleCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(text = "Venue Climate & Ice Multiplier", style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.venue_climate_title), style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -276,7 +281,7 @@ private fun EnvironmentAndStyleCard(
             }
 
             Text(
-                text = "Bar Service Style",
+                text = stringResource(R.string.bar_service_style_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -326,12 +331,14 @@ private fun InquiryAiParserCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Inquiry & Menu-Note Auto-Scaler",
+                    text = stringResource(R.string.inquiry_scaler_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = if (isPro) "Gemini 2.5 Flash" else "Smart Parser",
+                    text = stringResource(
+                        if (isPro) R.string.engine_gemini_label else R.string.engine_smart_parser_label,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -339,7 +346,7 @@ private fun InquiryAiParserCard(
             OutlinedTextField(
                 value = inquiryText,
                 onValueChange = onInquiryTextChange,
-                label = { Text("Paste email/SMS (e.g. 165 guests, 5 hrs outdoor wedding)") },
+                label = { Text(stringResource(R.string.inquiry_input_hint)) },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier
@@ -370,11 +377,17 @@ private fun InquiryActionButtons(
     onParseInquiry: (Bitmap?) -> Unit,
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri: Uri? ->
         if (uri != null) {
-            onParseInquiry(decodeUriToBitmap(context, uri))
+            coroutineScope.launch {
+                val bitmap = withContext(Dispatchers.IO) { decodeUriToBitmap(context, uri) }
+                if (bitmap != null) {
+                    onParseInquiry(bitmap)
+                }
+            }
         }
     }
 
@@ -393,7 +406,9 @@ private fun InquiryActionButtons(
             if (isParsing) {
                 CircularProgressIndicator(
                     strokeWidth = 2.dp,
-                    modifier = Modifier.padding(end = 6.dp),
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .size(18.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             } else {
@@ -403,7 +418,7 @@ private fun InquiryActionButtons(
                     modifier = Modifier.padding(end = 6.dp),
                 )
             }
-            Text("Auto-Scale Text")
+            Text(stringResource(R.string.action_auto_scale_text))
         }
 
         OutlinedButton(
@@ -418,10 +433,10 @@ private fun InquiryActionButtons(
         ) {
             Icon(
                 Icons.Outlined.Image,
-                contentDescription = "Scan handwritten menu photo",
+                contentDescription = stringResource(R.string.scan_menu_photo_desc),
                 modifier = Modifier.padding(end = 4.dp),
             )
-            Text(if (isPro) "Menu Photo" else "Photo (Pro)")
+            Text(stringResource(if (isPro) R.string.action_menu_photo else R.string.action_photo_pro))
         }
     }
 }
@@ -429,9 +444,16 @@ private fun InquiryActionButtons(
 private fun decodeUriToBitmap(context: Context, uri: Uri): Bitmap? = runCatching {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
-        ImageDecoder.decodeBitmap(source)
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val maxDim = maxOf(info.size.width, info.size.height)
+            if (maxDim > MAX_MENU_PHOTO_DIM) {
+                decoder.setTargetSampleSize((maxDim + MAX_MENU_PHOTO_DIM - 1) / MAX_MENU_PHOTO_DIM)
+            }
+        }
     } else {
         @Suppress("DEPRECATION")
         MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
     }
 }.getOrNull()
+
+private const val MAX_MENU_PHOTO_DIM = 1280

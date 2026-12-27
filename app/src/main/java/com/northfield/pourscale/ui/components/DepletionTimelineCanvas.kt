@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.R
 import com.northfield.pourscale.domain.HourlyDepletionPoint
 import com.northfield.pourscale.ui.theme.CanvasChillIce
 import com.northfield.pourscale.ui.theme.CanvasCopperWine
@@ -51,12 +53,12 @@ fun DepletionTimelineCanvas(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Peak Hour 1 vs. Late-Night Depletion",
+                text = stringResource(R.string.depletion_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Bars = pours/hour · Line = ice reserve remaining (%)",
+                text = stringResource(R.string.depletion_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

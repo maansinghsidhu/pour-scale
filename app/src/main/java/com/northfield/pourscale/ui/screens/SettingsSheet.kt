@@ -26,8 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.northfield.pourscale.BuildConfig
+import com.northfield.pourscale.R
 import com.northfield.pourscale.ui.PourScaleUiState
 
 @Composable
@@ -52,7 +54,7 @@ fun SettingsSheet(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Settings & Cloud Sync", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
 
         BrandingAndThemeCard(
             brandName = state.preferences.companyBrandName,
@@ -79,7 +81,7 @@ fun SettingsSheet(
                     .weight(1f)
                     .heightIn(min = 48.dp),
             ) {
-                Text("Export JSON Backup")
+                Text(stringResource(R.string.action_export_json_backup))
             }
             Button(
                 onClick = onOpenSubscription,
@@ -88,20 +90,28 @@ fun SettingsSheet(
                     .heightIn(min = 48.dp)
                     .testTag("settings_upgrade_button"),
             ) {
-                Text(if (state.entitlement.isPro) "Manage Pro" else "PourScale Pro")
+                Text(
+                    stringResource(
+                        if (state.entitlement.isPro) {
+                            R.string.action_manage_pro
+                        } else {
+                            R.string.action_pourscale_pro
+                        },
+                    ),
+                )
             }
         }
 
         OutlinedButton(
             onClick = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL))
-                context.startActivity(intent)
+                runCatching { context.startActivity(intent) }
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text("Privacy Policy · Northfield Software LTD")
+            Text(stringResource(R.string.action_privacy_policy))
         }
     }
 }
@@ -124,11 +134,11 @@ private fun BrandingAndThemeCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Company Branding (PDF Proposals)", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.branding_section_title), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = brandName,
                 onValueChange = onBrandNameChange,
-                label = { Text("Caterer / Bar Business Name") },
+                label = { Text(stringResource(R.string.branding_name_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -138,9 +148,9 @@ private fun BrandingAndThemeCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.dynamic_color_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Optional wallpaper palette override (default: Copper & Linen)",
+                        text = stringResource(R.string.dynamic_color_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -183,7 +193,7 @@ private fun CloudSyncCard(
                 text = if (email != null) {
                     "Signed in as $email · ${state.cloudSync.lastSyncLabel}"
                 } else {
-                    "100% offline by default. Sign in optionally to sync events across devices."
+                    stringResource(R.string.cloud_sync_offline_desc)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -200,7 +210,7 @@ private fun CloudSyncCard(
                             .heightIn(min = 48.dp)
                             .testTag("google_signin_button"),
                     ) {
-                        Text("Google Sign-In")
+                        Text(stringResource(R.string.action_google_signin))
                     }
                 } else {
                     OutlinedButton(
@@ -209,7 +219,7 @@ private fun CloudSyncCard(
                             .weight(1f)
                             .heightIn(min = 48.dp),
                     ) {
-                        Text("Sign Out")
+                        Text(stringResource(R.string.action_sign_out))
                     }
                 }
                 Button(
@@ -220,7 +230,11 @@ private fun CloudSyncCard(
                         .heightIn(min = 48.dp)
                         .testTag("sync_now_button"),
                 ) {
-                    Text(if (state.cloudSync.isSyncing) "Syncing..." else "Sync Now")
+                    Text(
+                        stringResource(
+                            if (state.cloudSync.isSyncing) R.string.action_syncing else R.string.action_sync_now,
+                        ),
+                    )
                 }
             }
         }

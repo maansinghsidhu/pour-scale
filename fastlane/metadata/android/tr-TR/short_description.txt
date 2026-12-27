@@ -1,1 +1,1 @@
-Her konuk sayısı için tam şişe, fıçı, buz ve bardak hesaplama — çevrimdışı.
+Her davet için şişe, fıçı, buz ve tepsi sayısını çevrimdışı hesaplayın.

@@ -1,3 +1,9 @@
-PourScale is the ultimate offline-first professional catering drink calculator and bar prep companion.
+PourScale هو تطبيق محمول احترافي لمخطفي الفعاليات وخدمات التموين ومديري البارات، يقوم بحساب دقيق لكميات النبيذ، البيرة، المشروبات الروحية، الثلج، وأرفف الأواني الزجاجية بناءً على عدد الضيوف.
 
-Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale
+الميزات الرئيسية:
+- حاسبة دفاتر النبيذ والمشروبات الروحية والبيرة التي تعمل بدون إنترنت أولاً
+- معامل الثلج التلقائي بناءً على مناخ المكان ونمط خدمة البار
+- مصفوفة طلبات الموردين بالجملة ومنشئ عروض أسعار العملاء
+- مشاركة قوائم التجهيز عبر البريد أو واتساب أو المشاركة المباشرة
+
+سياسة الخصوصية: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale

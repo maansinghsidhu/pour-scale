@@ -1,3 +1,9 @@
-PourScale is the ultimate offline-first professional catering drink calculator and bar prep companion.
+PourScale (पोरस्केल) इवेंट प्लानर्स, कैटरर्स और बार प्रबंधकों के लिए एक पेशेवर मोबाइल ऐप है जो सटीक अतिथि संख्या के आधार पर शराब, बियर, मिक्सर, बर्फ की मात्रा और कांच के बर्तनों के रैक की सही गणना करता है।
 
-Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale
+मुख्य विशेषताएँ:
+- ऑफ़लाइन-प्रथम वाइन, स्प्रिट और बीयर मात्रा लेजर कैलकुलेटर
+- जलवायु और बार सेवा शैली के आधार पर स्वचालित बर्फ़ (Ice) गुणक
+- वेंडर थोक ऑर्डर मैट्रिक्स और क्लाइंट कोटेशन जनरेटर
+- जीमेल, व्हाट्सएप या सिस्टम शेयर के माध्यम से पिकलिस्ट साझा करना
+
+गोपनीयता नीति: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale

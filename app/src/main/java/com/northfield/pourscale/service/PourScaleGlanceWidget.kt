@@ -24,6 +24,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.northfield.pourscale.MainActivity
+import com.northfield.pourscale.R
 import com.northfield.pourscale.data.local.PourScaleDatabase
 import com.northfield.pourscale.data.preferences.AppPreferencesRepository
 import com.northfield.pourscale.domain.EventScalerEngine
@@ -41,15 +42,25 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
                 ?: EventScalerInput()
         }
         val summary = EventScalerEngine.calculate(activeEvent)
+        val headerLabel = context.getString(R.string.widget_header)
+        val guestsLabel = context.getString(R.string.widget_guests)
+        val bottlesLabel = context.getString(R.string.widget_bottles)
+        val iceLabel = context.getString(R.string.widget_ice)
+        val racksLabel = context.getString(R.string.widget_racks)
 
         provideContent {
             GlanceTheme {
                 WidgetBody(
+                    headerLabel = headerLabel,
                     eventName = summary.input.eventName,
                     guestCount = summary.input.guestCount,
                     bottles = summary.equipment.totalBottles750ml,
                     iceLbs = summary.equipment.totalIceLbs,
                     racks = summary.equipment.glasswareRacks25,
+                    guestsLabel = guestsLabel,
+                    bottlesLabel = bottlesLabel,
+                    iceLabel = iceLabel,
+                    racksLabel = racksLabel,
                 )
             }
         }
@@ -57,11 +68,16 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
 
     @Composable
     private fun WidgetBody(
+        headerLabel: String,
         eventName: String,
         guestCount: Int,
         bottles: Int,
         iceLbs: Int,
         racks: Int,
+        guestsLabel: String,
+        bottlesLabel: String,
+        iceLabel: String,
+        racksLabel: String,
     ) {
         Column(
             modifier = GlanceModifier
@@ -74,7 +90,7 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
         ) {
             Column {
                 Text(
-                    text = "POURSCALE PREP",
+                    text = headerLabel,
                     style = TextStyle(
                         color = GlanceTheme.colors.primary,
                         fontSize = 11.sp,
@@ -98,10 +114,10 @@ class PourScaleGlanceWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                WidgetStat("$guestCount", "Guests", GlanceModifier.defaultWeight())
-                WidgetStat("$bottles", "Bottles", GlanceModifier.defaultWeight())
-                WidgetStat("${iceLbs}lb", "Ice", GlanceModifier.defaultWeight())
-                WidgetStat("$racks", "Racks", GlanceModifier.defaultWeight())
+                WidgetStat("$guestCount", guestsLabel, GlanceModifier.defaultWeight())
+                WidgetStat("$bottles", bottlesLabel, GlanceModifier.defaultWeight())
+                WidgetStat("${iceLbs}lb", iceLabel, GlanceModifier.defaultWeight())
+                WidgetStat("$racks", racksLabel, GlanceModifier.defaultWeight())
             }
         }
     }

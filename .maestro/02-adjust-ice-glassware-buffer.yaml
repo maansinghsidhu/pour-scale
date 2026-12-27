@@ -1,0 +1,45 @@
+appId: com.northfield.pourscale
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "stage_tab_matrix"
+    timeout: 15000
+- tapOn:
+    id: "stage_tab_matrix"
+- scrollUntilVisible:
+    element:
+      id: "course_full_banquet"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "course_full_banquet"
+- scrollUntilVisible:
+    element:
+      id: "depletion_timeline_canvas"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "depletion_timeline_canvas"
+- tapOn:
+    id: "stage_tab_quote"
+- extendedWaitUntil:
+    visible:
+      id: "total_ice_metric"
+    timeout: 10000
+- assertVisible:
+    id: "coolers_metric"
+- assertVisible:
+    id: "glass_racks_metric"
+- scrollUntilVisible:
+    element:
+      id: "glassware_buffer_slider"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "glassware_buffer_slider"
+    point: "80%,50%"
+- assertVisible:
+    id: "glass_racks_metric"
+- takeScreenshot: "02_ice_glassware_buffer"

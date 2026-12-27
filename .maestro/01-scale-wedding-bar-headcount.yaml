@@ -1,0 +1,35 @@
+appId: com.northfield.pourscale
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "stage_tab_profile"
+    timeout: 15000
+- assertVisible:
+    id: "guest_count_value"
+- tapOn:
+    id: "guest_plus_button"
+- assertVisible: "130"
+- scrollUntilVisible:
+    element:
+      id: "weather_hot_outdoor"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "weather_hot_outdoor"
+- scrollUntilVisible:
+    element:
+      id: "bar_style_signature_cocktails"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "bar_style_signature_cocktails"
+- scrollUntilVisible:
+    element:
+      id: "cooler_packing_canvas"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "cooler_packing_canvas"
+- takeScreenshot: "01_wedding_bar_headcount"

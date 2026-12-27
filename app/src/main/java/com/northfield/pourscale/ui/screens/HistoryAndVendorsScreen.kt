@@ -33,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.R
 import com.northfield.pourscale.domain.DrinkPreset
 import com.northfield.pourscale.domain.EventScalerInput
 import com.northfield.pourscale.domain.VendorCostComparison
@@ -84,7 +86,7 @@ fun HistoryAndVendorsScreen(
         }
         item {
             Text(
-                text = "Bar Package Presets",
+                text = stringResource(R.string.bar_presets_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -109,15 +111,15 @@ private fun DeleteEventDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Event?") },
-        text = { Text("Remove \"${event.eventName}\" from your prep ledger? This cannot be undone.") },
+        title = { Text(stringResource(R.string.dialog_delete_event_title)) },
+        text = { Text(stringResource(R.string.dialog_delete_event_body, event.eventName)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -130,9 +132,11 @@ private fun HistoryHeaderRow(isPro: Boolean, onCreateEvent: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("Saved Events", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.saved_events_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = if (isPro) "Pro Unlimited Event History" else "Free Tier: 1 Active Event",
+                text = stringResource(
+                    if (isPro) R.string.saved_events_pro_subtitle else R.string.saved_events_free_subtitle,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -144,7 +148,7 @@ private fun HistoryHeaderRow(isPro: Boolean, onCreateEvent: () -> Unit) {
                 .testTag("create_event_button"),
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-            Text("New Event")
+            Text(stringResource(R.string.action_new_event))
         }
     }
 }
@@ -232,14 +236,18 @@ private fun VendorMatrixHeader(isPro: Boolean, onOpenUpgrade: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Liquor Vendor Cost Matrix", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(R.string.vendor_matrix_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
         if (!isPro) {
             OutlinedButton(onClick = onOpenUpgrade) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                Text("Unlock Pro")
+                Text(stringResource(R.string.action_unlock_pro))
             }
         }
     }
