@@ -5,9 +5,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.printToString
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.pourscale.data.EventRepository
@@ -19,12 +21,16 @@ import com.northfield.pourscale.data.billing.EntitlementState
 import com.northfield.pourscale.data.local.PourScaleDatabase
 import com.northfield.pourscale.data.preferences.AppPreferencesRepository
 import com.northfield.pourscale.data.sync.CloudSyncRepository
+import com.northfield.pourscale.ui.components.ScalerStage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -55,6 +61,9 @@ class PourScaleUiTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
     private lateinit var db: PourScaleDatabase
     private lateinit var viewModel: PourScaleViewModel
 
@@ -64,9 +73,10 @@ class PourScaleUiTest {
         db = Room.inMemoryDatabaseBuilder(context, PourScaleDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+        val prefsFile = tempFolder.newFile("ui_test.preferences_pb")
         viewModel = PourScaleViewModel(
             eventRepo = EventRepository(db),
-            prefsRepo = AppPreferencesRepository(context),
+            prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, Dispatchers.IO),
             entitlementRepo = UiTestEntitlementRepo(),
             aiRepo = MenuPrepAiRepository(context),
             syncRepo = CloudSyncRepository(context),
@@ -90,9 +100,17 @@ class PourScaleUiTest {
         composeRule.onNodeWithTag("guest_count_value").assertTextContains("130")
 
         composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.waitForIdle()
+        assertEquals(
+            "Stage did not advance to MATRIX; tree:\n" + composeRule.onRoot().printToString(),
+            ScalerStage.MATRIX,
+            viewModel.uiState.value.currentStage,
+        )
         composeRule.onNodeWithTag("depletion_timeline_canvas").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("bottom_next_button").performClick()
+        composeRule.waitForIdle()
+        assertEquals(ScalerStage.QUOTE, viewModel.uiState.value.currentStage)
         composeRule.onNodeWithTag("proposal_total_quote").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("total_ice_metric").assertIsDisplayed()
     }
@@ -106,9 +124,12 @@ class PourScaleUiTest {
 
         composeRule.onNodeWithTag("ai_inquiry_input")
             .performScrollTo()
-            .performClick()
-        composeRule.onNodeWithTag("ai_inquiry_input")
             .performTextReplacement("Outdoor reception for 210 guests, 4 hours, beer and wine.")
+        composeRule.waitForIdle()
+        assertEquals(
+            "Outdoor reception for 210 guests, 4 hours, beer and wine.",
+            viewModel.uiState.value.inquiryText,
+        )
         composeRule.onNodeWithTag("ai_parse_button").performScrollTo().performClick()
 
         composeRule.waitUntil(timeoutMillis = 5000) {

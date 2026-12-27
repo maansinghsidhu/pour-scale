@@ -2,6 +2,7 @@ package com.northfield.pourscale.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
@@ -10,11 +11,14 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.io.File
 
 private val Context.pourScaleDataStore: DataStore<Preferences> by preferencesDataStore(name = "pourscale_prefs")
 
@@ -32,9 +36,14 @@ data class AppPreferences(
 )
 
 class AppPreferencesRepository(
-    private val context: Context,
+    private val dataStore: DataStore<Preferences>,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    constructor(
+        context: Context,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ) : this(context.applicationContext.pourScaleDataStore, ioDispatcher)
+
     private object Keys {
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val DEBUG_PREVIEW_PRO = booleanPreferencesKey("debug_preview_pro")
@@ -48,7 +57,7 @@ class AppPreferencesRepository(
         val LAST_SYNCED_ISO = stringPreferencesKey("last_synced_iso")
     }
 
-    val preferencesFlow: Flow<AppPreferences> = context.pourScaleDataStore.data.map { prefs ->
+    val preferencesFlow: Flow<AppPreferences> = dataStore.data.map { prefs ->
         AppPreferences(
             useDynamicColor = prefs[Keys.USE_DYNAMIC_COLOR] ?: false,
             debugPreviewPro = prefs[Keys.DEBUG_PREVIEW_PRO] ?: false,
@@ -69,25 +78,25 @@ class AppPreferencesRepository(
 
     suspend fun setUseDynamicColor(enabled: Boolean) {
         withContext(ioDispatcher) {
-            context.pourScaleDataStore.edit { it[Keys.USE_DYNAMIC_COLOR] = enabled }
+            dataStore.edit { it[Keys.USE_DYNAMIC_COLOR] = enabled }
         }
     }
 
     suspend fun setDebugPreviewPro(enabled: Boolean) {
         withContext(ioDispatcher) {
-            context.pourScaleDataStore.edit { it[Keys.DEBUG_PREVIEW_PRO] = enabled }
+            dataStore.edit { it[Keys.DEBUG_PREVIEW_PRO] = enabled }
         }
     }
 
     suspend fun setCompanyBrandName(name: String) {
         withContext(ioDispatcher) {
-            context.pourScaleDataStore.edit { it[Keys.COMPANY_BRAND] = name.take(64) }
+            dataStore.edit { it[Keys.COMPANY_BRAND] = name.take(64) }
         }
     }
 
     suspend fun setActiveEventId(eventId: String) {
         withContext(ioDispatcher) {
-            context.pourScaleDataStore.edit { it[Keys.ACTIVE_EVENT_ID] = eventId }
+            dataStore.edit { it[Keys.ACTIVE_EVENT_ID] = eventId }
         }
     }
 
@@ -98,7 +107,7 @@ class AppPreferencesRepository(
         glasswareBufferPercent: Double,
     ) {
         withContext(ioDispatcher) {
-            context.pourScaleDataStore.edit {
+            dataStore.edit {
                 it[Keys.DEFAULT_WINE_POUR_OZ] = winePourOz.coerceIn(3.0, 9.0)
                 it[Keys.DEFAULT_SPIRIT_POUR_OZ] = spiritPourOz.coerceIn(1.0, 3.0)
                 it[Keys.DEFAULT_SPILLAGE_PCT] = spillagePercent.coerceIn(0.0, 25.0)
@@ -107,9 +116,9 @@ class AppPreferencesRepository(
         }
     }
 
-    suspend fun cycleTilePhase(): Int = withContext(Dispatchers.IO) {
+    suspend fun cycleTilePhase(): Int = withContext(ioDispatcher) {
         var next = 0
-        context.pourScaleDataStore.edit {
+        dataStore.edit {
             val current = it[Keys.TILE_PHASE] ?: 0
             next = (current + 1) % 3
             it[Keys.TILE_PHASE] = next
@@ -118,8 +127,18 @@ class AppPreferencesRepository(
     }
 
     suspend fun setLastSyncedIso(iso: String) {
-        withContext(Dispatchers.IO) {
-            context.pourScaleDataStore.edit { it[Keys.LAST_SYNCED_ISO] = iso }
+        withContext(ioDispatcher) {
+            dataStore.edit { it[Keys.LAST_SYNCED_ISO] = iso }
+        }
+    }
+
+    companion object {
+        fun createInTempFile(file: File, ioDispatcher: CoroutineDispatcher): AppPreferencesRepository {
+            val ds = PreferenceDataStoreFactory.create(
+                scope = CoroutineScope(SupervisorJob() + ioDispatcher),
+                produceFile = { file },
+            )
+            return AppPreferencesRepository(dataStore = ds, ioDispatcher = ioDispatcher)
         }
     }
 }

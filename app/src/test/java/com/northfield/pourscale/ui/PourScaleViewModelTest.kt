@@ -33,7 +33,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -66,6 +66,9 @@ class PourScaleViewModelTest {
     private lateinit var viewModel: PourScaleViewModel
     private lateinit var fakeEntitlement: FakeEntitlementRepository
 
+    @get:org.junit.Rule
+    val tempFolder = TemporaryFolder()
+
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
@@ -74,9 +77,10 @@ class PourScaleViewModelTest {
             .allowMainThreadQueries()
             .build()
         fakeEntitlement = FakeEntitlementRepository()
+        val prefsFile = tempFolder.newFile("pourscale_test.preferences_pb")
         viewModel = PourScaleViewModel(
             eventRepo = EventRepository(db, ioDispatcher = testDispatcher),
-            prefsRepo = AppPreferencesRepository(context, ioDispatcher = testDispatcher),
+            prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, testDispatcher),
             entitlementRepo = fakeEntitlement,
             aiRepo = MenuPrepAiRepository(context, ioDispatcher = testDispatcher),
             syncRepo = CloudSyncRepository(context),
