@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
@@ -81,7 +82,14 @@ class CloudSyncRepository(context: Context) {
                 .addCredentialOption(googleIdOption)
                 .build()
             val credentialManager = CredentialManager.create(activity)
-            val result = credentialManager.getCredential(activity, request)
+            val result = try {
+                credentialManager.getCredential(activity, request)
+            } catch (noCred: NoCredentialException) {
+                throw IllegalStateException(
+                    "No Google account available on this device. Add one in Android Settings to sync.",
+                    noCred,
+                )
+            }
             val credential = result.credential
             if (credential is CustomCredential &&
                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL

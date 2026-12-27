@@ -1,5 +1,6 @@
 package com.northfield.pourscale.service
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -40,9 +41,14 @@ class PourTileService : TileService() {
             )
             startActivityAndCollapse(pending)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(launchIntent)
+            launchLegacyTile(launchIntent)
         }
+    }
+
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun launchLegacyTile(launchIntent: Intent) {
+        startActivityAndCollapse(launchIntent)
     }
 
     override fun onDestroy() {
