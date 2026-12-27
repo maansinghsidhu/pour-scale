@@ -10,6 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.pourscale.data.EventRepository
@@ -23,8 +27,11 @@ import com.northfield.pourscale.data.preferences.AppPreferencesRepository
 import com.northfield.pourscale.data.sync.CloudSyncRepository
 import com.northfield.pourscale.ui.components.ScalerStage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -34,6 +41,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 private class UiTestEntitlementRepo : EntitlementRepository {
     private val _state = MutableStateFlow(EntitlementState())
@@ -65,6 +73,7 @@ class PourScaleUiTest {
     val tempFolder = TemporaryFolder()
 
     private lateinit var db: PourScaleDatabase
+    private lateinit var store: ViewModelStore
     private lateinit var viewModel: PourScaleViewModel
 
     @Before
@@ -73,18 +82,31 @@ class PourScaleUiTest {
         db = Room.inMemoryDatabaseBuilder(context, PourScaleDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        val prefsFile = tempFolder.newFile("ui_test.preferences_pb")
-        viewModel = PourScaleViewModel(
-            eventRepo = EventRepository(db),
-            prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, Dispatchers.IO),
-            entitlementRepo = UiTestEntitlementRepo(),
-            aiRepo = MenuPrepAiRepository(context, ioDispatcher = Dispatchers.Main.immediate),
-            syncRepo = CloudSyncRepository(context),
-        )
+        val prefsFile = File(tempFolder.newFolder(), "ui_test.preferences_pb")
+        store = ViewModelStore()
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = PourScaleViewModel(
+                eventRepo = EventRepository(db),
+                prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, Dispatchers.IO),
+                entitlementRepo = UiTestEntitlementRepo(),
+                aiRepo = MenuPrepAiRepository(context, ioDispatcher = Dispatchers.Main.immediate),
+                syncRepo = CloudSyncRepository(context),
+            ) as T
+        }
+        viewModel = ViewModelProvider(ViewModelStoreOwner { store }, factory)[PourScaleViewModel::class.java]
+        runBlocking {
+            withTimeout(5000) {
+                while (viewModel.uiState.value.isLoading) {
+                    delay(10)
+                }
+            }
+        }
     }
 
     @After
     fun teardown() {
+        store.clear()
         db.close()
     }
 
@@ -93,7 +115,7 @@ class PourScaleUiTest {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
-        composeRule.waitUntil(timeoutMillis = 5000) { !viewModel.uiState.value.isLoading }
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("cooler_packing_canvas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("guest_plus_button").performScrollTo().performClick()
@@ -116,7 +138,7 @@ class PourScaleUiTest {
         composeRule.setContent {
             PourScaleAppRoot(viewModel = viewModel)
         }
-        composeRule.waitUntil(timeoutMillis = 5000) { !viewModel.uiState.value.isLoading }
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("ai_inquiry_input")
             .performScrollTo()
@@ -131,9 +153,12 @@ class PourScaleUiTest {
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
 
-        composeRule.waitUntil(timeoutMillis = 5000) {
-            viewModel.uiState.value.activeInput.guestCount == 210
-        }
+        assertEquals(
+            "Inquiry did not parse to 210; banner=${viewModel.uiState.value.statusBanner}, " +
+                "parsed=${viewModel.uiState.value.lastParsedInquiry}",
+            210,
+            viewModel.uiState.value.activeInput.guestCount,
+        )
         composeRule.onNodeWithTag("guest_count_value").performScrollTo().assertTextContains("210")
     }
 }

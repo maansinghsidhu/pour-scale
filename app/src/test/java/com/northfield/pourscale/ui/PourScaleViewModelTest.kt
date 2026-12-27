@@ -2,6 +2,9 @@ package com.northfield.pourscale.ui
 
 import android.app.Activity
 import android.content.Context
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
@@ -37,6 +40,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 
 private class FakeEntitlementRepository : EntitlementRepository {
     private val _state = MutableStateFlow(EntitlementState())
@@ -64,6 +68,7 @@ private class FakeEntitlementRepository : EntitlementRepository {
 class PourScaleViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var db: PourScaleDatabase
+    private lateinit var store: ViewModelStore
     private lateinit var viewModel: PourScaleViewModel
     private lateinit var fakeEntitlement: FakeEntitlementRepository
 
@@ -78,18 +83,24 @@ class PourScaleViewModelTest {
             .allowMainThreadQueries()
             .build()
         fakeEntitlement = FakeEntitlementRepository()
-        val prefsFile = tempFolder.newFile("pourscale_test.preferences_pb")
-        viewModel = PourScaleViewModel(
-            eventRepo = EventRepository(db, ioDispatcher = testDispatcher),
-            prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, testDispatcher),
-            entitlementRepo = fakeEntitlement,
-            aiRepo = MenuPrepAiRepository(context, ioDispatcher = testDispatcher),
-            syncRepo = CloudSyncRepository(context),
-        )
+        val prefsFile = File(tempFolder.newFolder(), "pourscale_test.preferences_pb")
+        store = ViewModelStore()
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T = PourScaleViewModel(
+                eventRepo = EventRepository(db, ioDispatcher = testDispatcher),
+                prefsRepo = AppPreferencesRepository.createInTempFile(prefsFile, testDispatcher),
+                entitlementRepo = fakeEntitlement,
+                aiRepo = MenuPrepAiRepository(context, ioDispatcher = testDispatcher),
+                syncRepo = CloudSyncRepository(context),
+            ) as T
+        }
+        viewModel = ViewModelProvider(ViewModelStoreOwner { store }, factory)[PourScaleViewModel::class.java]
     }
 
     @After
     fun teardown() {
+        store.clear()
         db.close()
         Dispatchers.resetMain()
     }
