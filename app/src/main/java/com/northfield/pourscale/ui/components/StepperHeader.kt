@@ -19,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.R
 import com.northfield.pourscale.ui.theme.PourNumericText
 
 @Composable
@@ -90,7 +92,7 @@ fun StepperHeader(
                     )
                 }
                 Text(
-                    text = stage.shortTitle,
+                    text = stringResource(stage.titleRes),
                     style = MaterialTheme.typography.labelLarge,
                     color = textColor,
                     maxLines = 2,

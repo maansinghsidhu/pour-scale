@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.R
 import com.northfield.pourscale.domain.ChafingCourseStyle
 import com.northfield.pourscale.domain.DrinkMixRatios
 import com.northfield.pourscale.domain.EventScalerResult
@@ -92,7 +94,7 @@ private fun DrinkMixMatrixCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Beverage Pour Mix (${result.bufferedTotalPours} total pours)",
+                text = stringResource(R.string.mix_matrix_title, result.bufferedTotalPours),
                 style = MaterialTheme.typography.titleMedium,
             )
             MixSliderRow(
@@ -169,7 +171,7 @@ private fun PourAndSpillageCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Pour Calibration & Spillage Buffer",
+                text = stringResource(R.string.pour_calibration_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
@@ -229,7 +231,7 @@ private fun ChafingAndInventoryCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Food Trays & Whole-Unit Picklist",
+                text = stringResource(R.string.food_trays_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             FlowRow(
@@ -249,11 +251,20 @@ private fun ChafingAndInventoryCard(
             }
 
             HorizontalDivider()
-            LedgerRow("Wine (750ml)", "${eq.wineBottles750ml} btls · ${eq.wineCases12} cases")
-            LedgerRow("Spirits (750ml)", "${eq.spiritBottles750ml} btls · ${eq.spiritCases12} cases")
-            LedgerRow("Beer (12oz)", "${eq.beerCans12Oz} cans · ${eq.beerCases24} cs / ${eq.halfBarrelKegs} kegs")
             LedgerRow(
-                "Chafing Pans",
+                stringResource(R.string.ledger_wine_label),
+                "${eq.wineBottles750ml} btls · ${eq.wineCases12} cases",
+            )
+            LedgerRow(
+                stringResource(R.string.ledger_spirits_label),
+                "${eq.spiritBottles750ml} btls · ${eq.spiritCases12} cases",
+            )
+            LedgerRow(
+                stringResource(R.string.ledger_beer_label),
+                "${eq.beerCans12Oz} cans · ${eq.beerCases24} cs / ${eq.halfBarrelKegs} kegs",
+            )
+            LedgerRow(
+                stringResource(R.string.ledger_chafing_label),
                 "${eq.fullChafingPans} full · ${eq.halfChafingPans} half · ${eq.sternoCans} Sternos",
             )
         }

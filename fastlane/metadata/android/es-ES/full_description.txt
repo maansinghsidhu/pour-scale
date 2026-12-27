@@ -1,3 +1,1 @@
-PourScale is the ultimate offline-first professional catering drink calculator and bar prep companion.
-
-Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale
+PourScale is an advanced offline-first hospitality prep ledger and event calculator built for mobile bartenders, banquet captains, and boutique caterers. Calculate exact bottle counts, ice logistics, cooler packing, glassware rentals, and client proposals instantly with offline resilience and optional Gemini AI inquiry parsing.

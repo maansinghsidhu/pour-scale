@@ -1,3 +1,9 @@
-PourScale is the ultimate offline-first professional catering drink calculator and bar prep companion.
+PourScale adalah aplikasi seluler profesional untuk perencana acara, katering, dan manajer bar yang menghitung volume anggur, bir, minuman keras, es, dan rak gelas secara tepat berdasarkan jumlah tamu.
 
-Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale
+Fitur Utama:
+- Kalkulator buku besar minuman anggur, spirit, dan bir offline-first
+- Pengali es otomatis berdasarkan iklim dan gaya layanan bar
+- Matriks pesanan grosir vendor & generator penawaran klien
+- Berbagi daftar ambil melalui WhatsApp, email, atau bagikan sistem
+
+Kebijakan Privasi: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pour-scale

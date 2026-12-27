@@ -27,8 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.pourscale.R
 import com.northfield.pourscale.domain.EventScalerResult
 import com.northfield.pourscale.ui.PourScaleUiState
 import com.northfield.pourscale.ui.theme.PourNumericText
@@ -92,7 +94,7 @@ private fun IceAndGlasswareCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Ice Logistics & Glassware Racks",
+                text = stringResource(R.string.ice_logistics_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Row(
@@ -100,21 +102,21 @@ private fun IceAndGlasswareCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 MetricBox(
-                    title = "Total Ice",
+                    title = stringResource(R.string.metric_total_ice),
                     value = "${eq.totalIceLbs} lb",
                     sub = "${eq.chillingIceLbs} chill + ${eq.servingIceLbs} serve",
                     tag = "total_ice_metric",
                     modifier = Modifier.weight(1f),
                 )
                 MetricBox(
-                    title = "Coolers & Bags",
+                    title = stringResource(R.string.metric_coolers_bags),
                     value = "${eq.iceBags10Lb} bags",
                     sub = "${eq.coolers60Qt} × 60-qt coolers",
                     tag = "coolers_metric",
                     modifier = Modifier.weight(1f),
                 )
                 MetricBox(
-                    title = "Glass Racks",
+                    title = stringResource(R.string.metric_glass_racks),
                     value = "${eq.glasswareRacks25}",
                     sub = "${eq.totalGlasses} glasses",
                     tag = "glass_racks_metric",
@@ -194,7 +196,7 @@ private fun ProposalQuoteCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Client Proposal Quote",
+                    text = stringResource(R.string.client_proposal_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -211,7 +213,7 @@ private fun ProposalQuoteCard(
                 onValueChange = { raw ->
                     raw.toDoubleOrNull()?.let { onRatesChange(it, input.iceBagRateUsd, input.glassRackRateUsd) }
                 },
-                label = { Text("Service Fee ($/Guest)") },
+                label = { Text(stringResource(R.string.rate_guest_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier
@@ -230,7 +232,7 @@ private fun ProposalQuoteCard(
                             onRatesChange(input.serviceFeePerGuestUsd, it, input.glassRackRateUsd)
                         }
                     },
-                    label = { Text("$/10lb Ice") },
+                    label = { Text(stringResource(R.string.rate_ice_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -242,7 +244,7 @@ private fun ProposalQuoteCard(
                             onRatesChange(input.serviceFeePerGuestUsd, input.iceBagRateUsd, it)
                         }
                     },
-                    label = { Text("$/Rack") },
+                    label = { Text(stringResource(R.string.rate_rack_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -250,10 +252,10 @@ private fun ProposalQuoteCard(
             }
 
             HorizontalDivider()
-            QuoteLine("Beverage Service", q.beverageServiceFeeUsd)
-            QuoteLine("Ice Supply", q.iceSupplyUsd)
-            QuoteLine("Glassware Rack Rental", q.glasswareRentalUsd)
-            QuoteLine("Chafing Pans & Sterno Fuel", q.chafingFuelUsd)
+            QuoteLine(stringResource(R.string.quote_beverage_service), q.beverageServiceFeeUsd)
+            QuoteLine(stringResource(R.string.quote_ice_supply), q.iceSupplyUsd)
+            QuoteLine(stringResource(R.string.quote_glassware_rental), q.glasswareRentalUsd)
+            QuoteLine(stringResource(R.string.quote_chafing_fuel), q.chafingFuelUsd)
         }
     }
 }
@@ -299,7 +301,7 @@ private fun ExportActionsCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Prep Picklist & Client Exports",
+                text = stringResource(R.string.export_actions_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Row(
@@ -314,7 +316,7 @@ private fun ExportActionsCard(
                         .testTag("share_text_button"),
                 ) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
-                    Text("Share List")
+                    Text(stringResource(R.string.action_share_list))
                 }
                 OutlinedButton(
                     onClick = onShareCsv,
@@ -328,7 +330,7 @@ private fun ExportActionsCard(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 6.dp),
                     )
-                    Text("Export CSV")
+                    Text(stringResource(R.string.action_export_csv))
                 }
             }
 
@@ -344,7 +346,7 @@ private fun ExportActionsCard(
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Text(if (isPro) "Export Branded PDF Proposal" else "Branded PDF Proposal (Pro)")
+                Text(stringResource(if (isPro) R.string.action_export_pdf_pro else R.string.action_export_pdf_locked))
             }
 
             OutlinedButton(
@@ -355,11 +357,13 @@ private fun ExportActionsCard(
                     .testTag("open_vendor_matrix_button"),
             ) {
                 Text(
-                    if (isPro) {
-                        "Compare Liquor Vendor Costs"
-                    } else {
-                        "Liquor Vendor Cost Matrix (Pro)"
-                    },
+                    stringResource(
+                        if (isPro) {
+                            R.string.action_vendor_matrix_pro
+                        } else {
+                            R.string.action_vendor_matrix_locked
+                        },
+                    ),
                 )
             }
         }

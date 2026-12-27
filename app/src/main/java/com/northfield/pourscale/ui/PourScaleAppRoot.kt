@@ -241,7 +241,7 @@ private fun PourScaleModalSheet(
                         .widthIn(min = 48.dp)
                         .testTag("close_sheet_button"),
                 ) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close sheet")
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close_sheet))
                 }
             }
             when (sheet) {
@@ -311,7 +311,7 @@ private fun PourScaleTopBar(
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(
-                    text = if (isPro) "Hospitality Prep Ledger · Pro" else "Hospitality Prep Ledger",
+                    text = stringResource(if (isPro) R.string.app_tagline_pro else R.string.app_tagline),
                     style = MaterialTheme.typography.labelSmall,
                     color = subColor,
                 )
@@ -324,7 +324,10 @@ private fun PourScaleTopBar(
                         .widthIn(min = 48.dp)
                         .testTag("top_history_button"),
                 ) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = "Events and presets")
+                    Icon(
+                        Icons.Outlined.FolderOpen,
+                        contentDescription = stringResource(R.string.action_events_presets),
+                    )
                 }
                 IconButton(
                     onClick = onOpenPro,
@@ -335,7 +338,7 @@ private fun PourScaleTopBar(
                 ) {
                     Icon(
                         Icons.Outlined.WorkspacePremium,
-                        contentDescription = "PourScale Pro",
+                        contentDescription = stringResource(R.string.action_pourscale_pro),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -346,7 +349,10 @@ private fun PourScaleTopBar(
                         .widthIn(min = 48.dp)
                         .testTag("top_settings_button"),
                 ) {
-                    Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                    Icon(
+                        Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.action_settings),
+                    )
                 }
             }
         }
@@ -394,7 +400,10 @@ private fun PourScaleBottomStepperBar(
                         .heightIn(min = 48.dp)
                         .testTag("bottom_back_button"),
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Previous stage")
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.action_previous_stage),
+                    )
                 }
             }
 
@@ -405,7 +414,15 @@ private fun PourScaleBottomStepperBar(
                         .heightIn(min = 48.dp)
                         .testTag("bottom_next_button"),
                 ) {
-                    Text(if (state.currentStage == ScalerStage.PROFILE) "Matrix" else "Quote")
+                    Text(
+                        stringResource(
+                            if (state.currentStage == ScalerStage.PROFILE) {
+                                R.string.stage_matrix_title
+                            } else {
+                                R.string.stage_quote_title
+                            },
+                        ),
+                    )
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowForward,
                         contentDescription = null,
@@ -419,7 +436,7 @@ private fun PourScaleBottomStepperBar(
                         .heightIn(min = 48.dp)
                         .testTag("bottom_share_button"),
                 ) {
-                    Text("Share Prep")
+                    Text(stringResource(R.string.action_share_prep))
                 }
             }
         }
